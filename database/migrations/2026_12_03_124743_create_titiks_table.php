@@ -13,7 +13,12 @@ return new class extends Migration
     {
         Schema::create('titiks', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+    $table->string('nama');
+    $table->enum('tipe', ['depot', 'rumah']);
+    $table->foreignId('rumah_id')->nullable()->constrained('rumahs')->nullOnDelete();
+    $table->decimal('lat', 10, 7)->nullable();
+    $table->decimal('lng', 10, 7)->nullable();
+    $table->timestamps();
         });
     }
 
