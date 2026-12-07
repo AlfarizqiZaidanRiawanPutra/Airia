@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AntreanController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,9 @@ Route::get('/dashboard', function () {
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::view('/', 'admin.dashboard')->name('dashboard');
+    Route::get('/antrean', [AntreanController::class, 'index'])->name('antrean');
+    Route::post('/antrean/tugaskan', [AntreanController::class, 'tugaskan'])->name('antrean.tugaskan');
+    Route::post('/antrean/undo', [AntreanController::class, 'undo'])->name('antrean.undo');
 });
 Route::middleware(['auth', 'role:kurir'])->prefix('kurir')->name('kurir.')->group(function () {
     Route::view('/', 'kurir.dashboard')->name('dashboard');
