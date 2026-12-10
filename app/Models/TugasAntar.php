@@ -8,6 +8,8 @@ class TugasAntar extends Model
 {
     protected $guarded = [];
 
+    protected $casts = ['jalur_json' => 'array'];
+
     public function permintaan()
     {
         return $this->belongsTo(Permintaan::class);
