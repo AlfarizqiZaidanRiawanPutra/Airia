@@ -117,4 +117,32 @@ class Graph
 
         return ['urutan' => $urutan, 'jalur' => $jalur, 'total' => $total];
     }
+
+        /**
+     * Rute berurutan: Depot -> tujuan 1 -> tujuan 2 -> ... (kembali ke Depot bila $kembali).
+     * Tiap ruas memakai Dijkstra. Kembalikan null jika ada ruas yang tidak terjangkau.
+     * Hasil: ['jalur' => [semua simpul berurutan], 'total' => int,
+     *         'ruas' => [['ke' => id, 'jarak' => int, 'jalur' => [...]], ...]]
+     */
+    public function rute(int $depot, array $urutan, bool $kembali = true): ?array
+    {
+        $tujuanList = $kembali ? array_merge($urutan, [$depot]) : $urutan;
+        $sekarang = $depot;
+        $jalur = [$depot];
+        $total = 0;
+        $ruas = [];
+
+        foreach ($tujuanList as $tujuan) {
+            $r = $this->dijkstra($sekarang, $tujuan);
+            if ($r === null) {
+                return null;
+            }
+            $ruas[] = ['ke' => $tujuan, 'jarak' => $r['distance'], 'jalur' => $r['path']];
+            $jalur = array_merge($jalur, array_slice($r['path'], 1));
+            $total += $r['distance'];
+            $sekarang = $tujuan;
+        }
+
+        return ['jalur' => $jalur, 'total' => $total, 'ruas' => $ruas];
+    }
 }

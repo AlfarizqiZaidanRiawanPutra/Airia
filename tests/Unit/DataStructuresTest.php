@@ -82,4 +82,27 @@ class DataStructuresTest extends TestCase
         $this->assertSame([3, 4], $rute['urutan']);
         $this->assertSame(4, $rute['total']);
     }
+
+        public function test_graph_rute_berurutan_dan_pembanding(): void
+    {
+        // Depot 1; cabang A: 1-2-3; cabang B: 1-4 (semua ruas berjarak 1)
+        $g = new Graph();
+        $g->addEdge(1, 2, 1);
+        $g->addEdge(2, 3, 1);
+        $g->addEdge(1, 4, 1);
+
+        // Urutan antrean 3, 4, 2 (bolak-balik antar cabang)
+        $biasa = $g->rute(1, [3, 4, 2]);
+        $this->assertSame(8, $biasa['total']);
+        $this->assertSame([1, 2, 3, 2, 1, 4, 1, 2, 1], $biasa['jalur']);
+        $this->assertSame(7, $g->rute(1, [3, 4, 2], false)['total']);
+
+        // Tujuan terdekat berikutnya: 4, 2, 3 -> lebih pendek
+        $nn = $g->nearestNeighborRoute(1, [3, 4, 2]);
+        $this->assertSame([4, 2, 3], $nn['urutan']);
+        $this->assertSame(6, $g->rute(1, $nn['urutan'])['total']);
+
+        // Tujuan yang tidak ada di graf
+        $this->assertNull($g->rute(1, [99]));
+    }
 }
