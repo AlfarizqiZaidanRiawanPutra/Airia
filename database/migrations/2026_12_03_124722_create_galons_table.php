@@ -12,13 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('galons', function (Blueprint $table) {
-            $table->id();
+    $table->id();
     $table->foreignId('rumah_id')->constrained('rumahs');
     $table->unsignedTinyInteger('level')->default(100);
     $table->unsignedTinyInteger('ambang')->default(10);
-    $table->enum('status', ['aman', 'dalam_antrean'])->default('aman');
+    $table->enum('status', ['aman', 'dalam_antrean', 'diantar'])->default('aman');
     $table->timestamps();
-        });
+});
     }
 
     /**
