@@ -23,10 +23,13 @@ class SensorService
 
             $baru = null;
             if ($level <= $galon->ambang && ! $sudahAda) {
+                $rumah = $galon->rumah;
                 $baru = Permintaan::create([
-                    'galon_id'  => $galon->id,
-                    'prioritas' => $galon->rumah->rentan ? 2 : 1,
-                    'waktu_masuk' => now(),
+                    'galon_id'         => $galon->id,
+                    'prioritas'        => $rumah->skorPrioritas(),
+                    'alasan_prioritas' => $rumah->alasanPrioritas(),
+                    'waktu_masuk'      => now(),
+                    
                 ]);
                 $sudahAda = true;
             }

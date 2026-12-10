@@ -12,9 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('permintaans', function (Blueprint $table) {
-            $table->id();
+    $table->id();
     $table->foreignId('galon_id')->constrained('galons');
     $table->unsignedTinyInteger('prioritas')->default(1);
+    $table->string('alasan_prioritas')->nullable();
     $table->enum('status', ['menunggu', 'ditugaskan', 'selesai', 'dibatalkan'])->default('menunggu');
     $table->timestamp('waktu_masuk')->useCurrent();
     $table->timestamp('waktu_selesai')->nullable();

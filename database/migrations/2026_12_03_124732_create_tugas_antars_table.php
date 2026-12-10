@@ -12,14 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tugas_antars', function (Blueprint $table) {
-            $table->id();
+    $table->id();
     $table->foreignId('permintaan_id')->constrained('permintaans');
     $table->foreignId('kurir_id')->constrained('users');
     $table->unsignedBigInteger('next_id')->nullable();
     $table->unsignedBigInteger('prev_id')->nullable();
+    $table->string('batch_kode')->nullable()->index();
+    $table->unsignedInteger('jarak_m')->nullable();
+    $table->json('jalur_json')->nullable();
     $table->enum('status', ['ditugaskan', 'diantar', 'selesai'])->default('ditugaskan');
     $table->timestamps();
-        });
+});
     }
 
     /**

@@ -22,8 +22,8 @@
                     <div class="flex items-center gap-3 py-2 border-b">
                         <span class="w-8 text-gray-500">#{{ $i + 1 }}</span>
                         <span class="flex-1">{{ $p->galon->rumah->alamat }} (galon {{ $p->galon->level }}%)</span>
-                        @if ($p->prioritas == 2)
-                            <span class="px-2 py-1 text-xs rounded bg-purple-100 text-purple-800">Prioritas</span>
+                        @if ($p->prioritas == 1)
+                            <span class="px-2 py-1 text-xs rounded bg-purple-100 text-purple-800">Prioritas {{ $p->prioritas }}: {{ $p->alasan_prioritas }}</span>
                         @endif
                         <span class="text-sm text-gray-500">{{ $p->waktu_masuk }}</span>
                     </div>

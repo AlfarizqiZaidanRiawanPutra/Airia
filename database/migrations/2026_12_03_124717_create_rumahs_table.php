@@ -12,14 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('rumahs', function (Blueprint $table) {
-            $table->id();
-    $table->foreignId('wilayah_id')->constrained('wilayahs');
-    $table->foreignId('user_id')->constrained('users');
-    $table->string('alamat');
-    $table->boolean('rentan')->default(false);
-    $table->string('keterangan_rentan')->nullable();
-    $table->timestamps();
-        });
+        $table->id();
+        $table->foreignId('wilayah_id')->constrained('wilayahs');
+        $table->foreignId('user_id')->constrained('users');
+        $table->string('alamat');
+        $table->boolean('has_elderly')->default(false);
+        $table->boolean('has_toddler')->default(false);
+        $table->boolean('has_disability')->default(false);
+        $table->timestamps();
+    });
     }
 
     /**

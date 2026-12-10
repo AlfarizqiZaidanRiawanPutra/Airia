@@ -12,14 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('titiks', function (Blueprint $table) {
-            $table->id();
+    $table->id();
     $table->string('nama');
-    $table->enum('tipe', ['depot', 'rumah']);
+    $table->enum('tipe', ['depot', 'junction', 'rumah']);
     $table->foreignId('rumah_id')->nullable()->constrained('rumahs')->nullOnDelete();
     $table->decimal('lat', 10, 7)->nullable();
     $table->decimal('lng', 10, 7)->nullable();
     $table->timestamps();
-        });
+});
     }
 
     /**
