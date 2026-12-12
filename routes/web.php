@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AntreanController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\DataStructureController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -21,6 +22,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/antrean', [AntreanController::class, 'index'])->name('antrean');
     Route::post('/antrean/tugaskan', [AntreanController::class, 'tugaskan'])->name('antrean.tugaskan');
     Route::post('/antrean/undo', [AntreanController::class, 'undo'])->name('antrean.undo');
+
+    // === ROUTE TEMAN B (halaman admin): tulis route baru di antara penanda ini saja ===
+    Route::get('/data-structures', [DataStructureController::class, 'index'])->name('data-structures'); // P-03
+    // === AKHIR BLOK TEMAN B ===
+
+    // === ROUTE TEMAN A (peta): tulis route baru di antara penanda ini saja ===
+
+    // === AKHIR BLOK TEMAN A ===
 });
 Route::middleware(['auth', 'role:kurir'])->prefix('kurir')->name('kurir.')->group(function () {
     Route::view('/', 'kurir.dashboard')->name('dashboard');

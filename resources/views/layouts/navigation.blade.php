@@ -18,6 +18,7 @@
                     </x-nav-link>
                     @if (auth()->user()->role === 'admin')
                     <x-nav-link :href="route('admin.antrean')" :active="request()->routeIs('admin.antrean')">Antrean</x-nav-link>
+                    <x-nav-link :href="route('admin.data-structures')" :active="request()->routeIs('admin.data-structures')">Struktur Data</x-nav-link>
                     @endif
                 </div>
             </div>
