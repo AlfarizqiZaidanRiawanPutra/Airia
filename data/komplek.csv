@@ -1,0 +1,61 @@
+nama,tipe,gang,lat,lng,terhubung_ke,has_elderly,has_toddler,has_disability
+Depot Galon,depot,,-7.4736667,112.7222222,Simpang 29,,,
+Simpang 1,junction,,-7.4730910,112.7223357,Simpang 2;Simpang 19,,,
+Simpang 2,junction,,-7.4731035,112.7224094,Simpang 1;Simpang 3;Rumah 1,,,
+Simpang 3,junction,,-7.4731247,112.7225157,Simpang 2;Simpang 4;Rumah 2,,,
+Simpang 4,junction,,-7.4731489,112.7226164,Simpang 3;Simpang 5;Rumah 3,,,
+Simpang 5,junction,,-7.4731661,112.7226893,Simpang 4;Simpang 6;Rumah 4,,,
+Simpang 6,junction,,-7.4732028,112.7228246,Simpang 5;Simpang 7;Rumah 5,,,
+Simpang 7,junction,,-7.4732163,112.7228993,Simpang 6;Simpang 8;Rumah 6,,,
+Simpang 8,junction,,-7.4732282,112.7229587,Simpang 7;Simpang 9;Rumah 7,,,
+Simpang 9,junction,,-7.4732778,112.7231389,Simpang 8;Simpang 10,,,
+Simpang 10,junction,,-7.4735585,112.7231059,Simpang 9;Simpang 11;Simpang 20,,,
+Simpang 11,junction,,-7.4735342,112.7230090,Simpang 10;Simpang 12;Rumah 8,,,
+Simpang 12,junction,,-7.4735145,112.7229199,Simpang 11;Simpang 13;Rumah 9;Rumah 16,,,
+Simpang 13,junction,,-7.4735038,112.7228501,Simpang 12;Simpang 14;Rumah 10,,,
+Simpang 14,junction,,-7.4734939,112.7227917,Simpang 13;Simpang 15;Rumah 11;Rumah 17,,,
+Simpang 15,junction,,-7.4734847,112.7227362,Simpang 14;Simpang 31;Rumah 12;Rumah 18,,,
+Simpang 16,junction,,-7.4734531,112.7226267,Simpang 17;Simpang 31;Rumah 13;Rumah 20,,,
+Simpang 17,junction,,-7.4734351,112.7225062,Simpang 16;Simpang 18;Rumah 14;Rumah 21,,,
+Simpang 18,junction,,-7.4733999,112.7223880,Simpang 17;Simpang 19;Rumah 15,,,
+Simpang 19,junction,,-7.4733862,112.7223129,Simpang 1;Simpang 18;Simpang 30,,,
+Simpang 20,junction,,-7.4736671,112.7230917,Simpang 10;Simpang 21;Rumah 28,,,
+Simpang 21,junction,,-7.4737499,112.7230846,Simpang 20;Simpang 22;Rumah 27,,,
+Simpang 22,junction,,-7.4738246,112.7230842,Simpang 21;Simpang 23,,,
+Simpang 23,junction,,-7.4738065,112.7229874,Simpang 22;Simpang 24,,,
+Simpang 24,junction,,-7.4737951,112.7228522,Simpang 23;Simpang 25;Rumah 26,,,
+Simpang 25,junction,,-7.4737583,112.7227380,Simpang 24;Simpang 26;Rumah 25,,,
+Simpang 26,junction,,-7.4737452,112.7226708,Simpang 25;Simpang 27;Rumah 24,,,
+Simpang 27,junction,,-7.4737255,112.7225513,Simpang 26;Simpang 28;Rumah 23,,,
+Simpang 28,junction,,-7.4736957,112.7223805,Simpang 27;Simpang 29;Rumah 22,,,
+Simpang 29,junction,,-7.4736781,112.7222667,Depot Galon;Simpang 28;Simpang 30,,,
+Simpang 30,junction,,-7.4735872,112.7222815,Simpang 19;Simpang 29,,,
+Simpang 31,junction,,-7.4734733,112.7226868,Simpang 15;Simpang 16;Rumah 19,,,
+Rumah 1,rumah,Gang Mawar,-7.4731497,112.7224034,Simpang 2,0,0,0
+Rumah 2,rumah,Gang Mawar,-7.4731733,112.7225038,Simpang 3,0,0,0
+Rumah 3,rumah,Gang Mawar,-7.4731990,112.7226087,Simpang 4,1,0,0
+Rumah 4,rumah,Gang Mawar,-7.4732370,112.7226788,Simpang 5,0,0,0
+Rumah 5,rumah,Gang Mawar,-7.4732393,112.7228138,Simpang 6,0,0,0
+Rumah 6,rumah,Gang Mawar,-7.4732612,112.7228913,Simpang 7,0,0,0
+Rumah 7,rumah,Gang Mawar,-7.4732722,112.7229517,Simpang 8,0,1,0
+Rumah 8,rumah,Gang Melati,-7.4734857,112.7230147,Simpang 11,0,0,0
+Rumah 9,rumah,Gang Melati,-7.4734742,112.7229272,Simpang 12,0,0,0
+Rumah 10,rumah,Gang Melati,-7.4734682,112.7228499,Simpang 13,0,0,0
+Rumah 11,rumah,Gang Melati,-7.4734514,112.7227951,Simpang 14,0,0,0
+Rumah 12,rumah,Gang Melati,-7.4734424,112.7227461,Simpang 15,1,0,0
+Rumah 13,rumah,Gang Melati,-7.4734135,112.7226321,Simpang 16,0,0,0
+Rumah 14,rumah,Gang Melati,-7.4733948,112.7225148,Simpang 17,0,0,0
+Rumah 15,rumah,Gang Melati,-7.4733660,112.7223985,Simpang 18,0,0,0
+Rumah 16,rumah,Gang Anggrek,-7.4735639,112.7229123,Simpang 12,0,0,0
+Rumah 17,rumah,Gang Anggrek,-7.4735351,112.7227949,Simpang 14,0,0,0
+Rumah 18,rumah,Gang Anggrek,-7.4735255,112.7227243,Simpang 15,0,0,0
+Rumah 19,rumah,Gang Anggrek,-7.4735141,112.7226810,Simpang 31,0,0,0
+Rumah 20,rumah,Gang Anggrek,-7.4735067,112.7226151,Simpang 16,1,0,0
+Rumah 21,rumah,Gang Anggrek,-7.4734781,112.7224897,Simpang 17,0,0,0
+Rumah 22,rumah,Gang Kenanga,-7.4736616,112.7223865,Simpang 28,0,0,1
+Rumah 23,rumah,Gang Kenanga,-7.4736880,112.7225583,Simpang 27,0,0,0
+Rumah 24,rumah,Gang Kenanga,-7.4737020,112.7226788,Simpang 26,0,1,0
+Rumah 25,rumah,Gang Kenanga,-7.4737105,112.7227481,Simpang 25,0,0,0
+Rumah 26,rumah,Gang Kenanga,-7.4737633,112.7228560,Simpang 24,0,0,0
+Rumah 27,rumah,Gang Kenanga,-7.4737341,112.7230344,Simpang 21,0,0,0
+Rumah 28,rumah,Gang Kenanga,-7.4736510,112.7230551,Simpang 20,0,0,0
