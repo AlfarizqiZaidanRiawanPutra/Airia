@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\PenugasanApiController;
 use App\Http\Controllers\Admin\PetaApiController;
 use App\Http\Controllers\Api\GalonController;
+use App\Http\Controllers\Kurir\TugasApiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,10 +15,20 @@ use Illuminate\Support\Facades\Route;
 // ===================== ADMIN =====================
 Route::middleware(['auth', 'role:admin'])->prefix('admin/api')->name('admin.api.')->group(function () {
     Route::get('/peta', [PetaApiController::class, 'index'])->name('peta');
+    Route::get('/antrean', [PenugasanApiController::class, 'antrean'])->name('antrean');
+    Route::post('/tugaskan', [PenugasanApiController::class, 'tugaskan'])->name('tugaskan');
+    Route::post('/undo', [PenugasanApiController::class, 'undo'])->name('undo');
     Route::post('/galon/{galon}/level', [GalonController::class, 'adminLevel'])->name('galon.level');
+});
+
+// ===================== KURIR =====================
+Route::middleware(['auth', 'role:kurir'])->prefix('kurir/api')->name('kurir.api.')->group(function () {
+    Route::get('/peta', [PetaApiController::class, 'kurir'])->name('peta');
+    Route::post('/tugas/{tugas}/tiba', [TugasApiController::class, 'tiba'])->name('tugas.tiba');
 });
 
 // ===================== WARGA =====================
 Route::middleware(['auth', 'role:warga'])->prefix('warga/api')->name('warga.api.')->group(function () {
+    Route::get('/peta', [PetaApiController::class, 'warga'])->name('peta');
     Route::post('/galon/level', [GalonController::class, 'wargaLevel'])->name('galon.level');
 });
