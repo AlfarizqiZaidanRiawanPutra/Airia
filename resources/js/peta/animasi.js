@@ -1,0 +1,89 @@
+// Animasi kurir: requestAnimationFrame menginterpolasi posisi sepanjang polyline.
+// (Tidak memakai Leaflet.MovingMarker agar tidak bergantung pada kecocokan versi Leaflet.)
+import { kirimJson } from './http.js';
+
+const tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Geser marker sepanjang daftar [lat,lng] dengan kecepatan tetap (m/detik). */
+function geser(L, marker, titik, mps, batal) {
+    return new Promise((selesai) => {
+        if (titik.length < 2) { selesai(); return; }
+        const pts = titik.map((p) => L.latLng(p));
+        const kum = [0];
+        for (let i = 1; i < pts.length; i++) kum.push(kum[i - 1] + pts[i - 1].distanceTo(pts[i]));
+        const total = kum[kum.length - 1];
+        let seg = 1;
+        const t0 = performance.now();
+
+        const frame = (now) => {
+            if (batal.dibatalkan) { selesai(); return; }
+            const d = ((now - t0) / 1000) * mps;
+            if (d >= total) { marker.setLatLng(pts[pts.length - 1]); selesai(); return; }
+            while (seg < kum.length - 1 && kum[seg] < d) seg++;
+            const f = (d - kum[seg - 1]) / ((kum[seg] - kum[seg - 1]) || 1);
+            const a = pts[seg - 1], b = pts[seg];
+            marker.setLatLng([a.lat + (b.lat - a.lat) * f, a.lng + (b.lng - a.lng) * f]);
+            requestAnimationFrame(frame);
+        };
+        marker.setLatLng(pts[0]);
+        requestAnimationFrame(frame);
+    });
+}
+
+/**
+ * buatPenggerak({ peta, kirimTiba, urlTiba, kecepatan, onStatus })
+ *  kirimTiba : true  -> kurir sungguhan: POST urlTiba(tugasId) saat tiba, lalu rumah jadi hijau dari server
+ *              false -> simulasi (admin): tidak ada POST, hijau hanya lokal sampai simulasi selesai
+ * mulai(rute): rute = satu elemen dari data.rute (kurir_id, tugas[], kembali_ke_depot[])
+ */
+export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepatan = 12, onStatus = () => {} }) {
+    const { L } = peta;
+    let batal = { dibatalkan: false };
+    let jalan = false;
+
+    async function mulai(rute) {
+        if (jalan) return;
+        const tugas = (rute.tugas ?? []).filter((t) => t.status !== 'selesai');
+        if (!tugas.length) { onStatus('Tidak ada tugas aktif.'); return; }
+
+        jalan = true; batal = { dibatalkan: false };
+        peta.kunciRute(rute.kurir_id);
+        const awal = peta.latLng(tugas[0].jalur[0]);
+        const ikon = L.marker(awal, {
+            icon: L.divIcon({ className: '', html: '<div class="kurir-ikon">🛵</div>', iconSize: [26, 26], iconAnchor: [13, 13] }),
+            zIndexOffset: 1000, interactive: false,
+        }).addTo(peta.map);
+
+        try {
+            for (const t of tugas) {
+                onStatus(`Menuju ${t.nama}...`);
+                await geser(L, ikon, t.jalur.map(peta.latLng).filter(Boolean), kecepatan, batal);
+                if (batal.dibatalkan) break;
+
+                onStatus(`Tiba di ${t.nama}.`);
+                if (kirimTiba) {
+                    await kirimJson(urlTiba(t.id));          // gagal -> berhenti, lihat catch
+                    await peta.refresh();                      // warna dari server (level 100 = hijau)
+                } else {
+                    peta.timpa(t.titik_id, { level: 100, status: 'aman' });
+                }
+                await tunggu(700);                             // jeda singkat di rumah
+            }
+            if (!batal.dibatalkan && rute.kembali_ke_depot?.length > 1) {
+                onStatus('Kembali ke depot...');
+                await geser(L, ikon, rute.kembali_ke_depot.map(peta.latLng).filter(Boolean), kecepatan, batal);
+            }
+            onStatus(batal.dibatalkan ? 'Dihentikan.' : 'Semua tugas selesai.');
+        } catch (e) {
+            onStatus('Gagal: ' + e.message);
+        } finally {
+            ikon.remove();
+            peta.bukaKunci(rute.kurir_id);
+            if (!kirimTiba) peta.bersihkanTimpa();
+            jalan = false;
+            peta.refresh();
+        }
+    }
+
+    return { mulai, hentikan() { batal.dibatalkan = true; }, get berjalan() { return jalan; } };
+}
