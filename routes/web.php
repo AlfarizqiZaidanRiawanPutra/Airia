@@ -26,6 +26,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // === ROUTE TEMAN B (halaman admin): tulis route baru di antara penanda ini saja ===
     Route::get('/data-structures', [DataStructureController::class, 'index'])->name('data-structures'); // P-03
     Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports'); // P-05
+    Route::get('/master-data', [\App\Http\Controllers\Admin\MasterDataController::class, 'index'])->name('master-data'); // P-04
+    Route::post('/master-data/kurir', [\App\Http\Controllers\Admin\MasterDataController::class, 'storeKurir'])->name('master-data.kurir');
+    Route::post('/master-data/warga', [\App\Http\Controllers\Admin\MasterDataController::class, 'storeWarga'])->name('master-data.warga');
+    Route::patch('/master-data/rumah/{rumah}/flag', [\App\Http\Controllers\Admin\MasterDataController::class, 'updateFlag'])->name('master-data.flag');
     // === AKHIR BLOK TEMAN B ===
 
     // === ROUTE TEMAN A (peta): tulis route baru di antara penanda ini saja ===
