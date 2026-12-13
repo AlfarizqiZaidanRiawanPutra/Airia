@@ -12,46 +12,52 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Nunito', ...defaultTheme.fontFamily.sans],
             },
 
             colors: {
-                // Identitas Airia (tema air)
+                // Desain "soft water". Nama kelas lama dipertahankan, hanya nilainya yang berganti.
                 brand: {
-                    50: '#F0FDFA',
-                    100: '#CCFBF1',
-                    500: '#14B8A6',
-                    600: '#0D9488',
-                    700: '#0F766E',
-                    800: '#115E59',
-                    900: '#134E4A',
+                    50: '#F3FAFC',
+                    100: '#DDF1F8',  // Embun
+                    200: '#BDE3F1',
+                    300: '#8FD0EA',  // Air
+                    400: '#6BBFE0',
+                    500: '#4AA8CF',  // Air tua
+                    600: '#2F8DB4',
+                    700: '#146E93',  // Biru utama
+                    800: '#105874',
+                    900: '#0D4259',
                 },
-                ink: '#1E3A8A',      // judul dan angka besar
-                page: '#F0F9FF',     // latar halaman
-                line: '#E2E8F0',     // garis tipis
+                ink: '#15313D',      // Tinta: judul dan angka besar
+                muted: '#4F6C7A',    // Teks kedua
+                page: '#EEF6F9',     // Latar halaman
+                line: '#D5E7EE',     // garis tipis
                 sun: '#FDE68A',      // aksen hangat (sorotan kecil)
 
-                // Warna status: SAMA di marker peta, badge, dan bar level air
+                // Warna status: SAMA di badge, bar level air, dan komponen lain
                 status: {
-                    aman:    { DEFAULT: '#16A34A', bg: '#DCFCE7', text: '#166534' },
+                    aman:    { DEFAULT: '#2F9E7B', bg: '#CDEFE2', text: '#17614A' },
                     waspada: { DEFAULT: '#CA8A04', bg: '#FEF9C3', text: '#854D0E' },
-                    kritis:  { DEFAULT: '#DC2626', bg: '#FEE2E2', text: '#991B1B' },
+                    kritis:  { DEFAULT: '#E4683F', bg: '#FFD8C8', text: '#9B3E1B' }, // "Hampir habis" (koral)
                     depot:   { DEFAULT: '#2563EB', bg: '#DBEAFE', text: '#1E40AF' },
                     rentan:  { DEFAULT: '#7C3AED', bg: '#EDE9FE', text: '#5B21B6' },
                 },
             },
 
             borderRadius: {
-                card: '0.75rem', // 12 px
-                btn: '0.5rem',   // 8 px
+                card: '1.75rem',  // 28 px
+                soft: '2rem',     // 32 px
+                btn: '9999px',    // pil
             },
 
             boxShadow: {
-                card: '0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.05)',
+                card: '0 1px 3px rgba(20, 110, 147, 0.06), 0 6px 18px rgba(20, 110, 147, 0.06)',
             },
 
             spacing: {
-                touch: '2.75rem', // 44 px, tinggi minimal tombol di HP
+                touch: '3rem',        // 48 px, target sentuh minimal
+                'touch-lg': '3.75rem', // 60 px, tombol utama
             },
         },
     },
