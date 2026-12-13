@@ -1,0 +1,95 @@
+@props(['role' => 'warga', 'aktif' => ''])
+@php
+    $ikon = [
+        'drop'   => '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>',
+        'clock'  => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        'check'  => '<path d="M5 13l4 4L19 7"/>',
+        'pin'    => '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+        'keluar' => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+    ];
+
+    // [kunci, tulisan, nama route, ikon]
+    $menu = $role === 'kurir'
+        ? [['tugas', 'Tugas', 'kurir.dashboard', 'check'], ['peta', 'Peta', 'kurir.peta', 'pin']]
+        : [['galon', 'Galon', 'warga.dashboard', 'drop'], ['riwayat', 'Riwayat', 'warga.riwayat', 'clock']];
+@endphp
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <title>Airia</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+        <style>[x-cloak] { display: none !important; }</style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    </head>
+    <body class="bg-page font-sans text-lg text-ink antialiased">
+
+        {{-- Deretan ikon di sisi kiri (desktop) --}}
+        <aside class="fixed bottom-4 left-4 top-4 z-20 hidden w-24 flex-col items-center gap-3 rounded-[32px] bg-white py-5 shadow-card lg:flex">
+            <span class="mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white">
+                <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $ikon['drop'] !!}</svg>
+            </span>
+
+            <nav class="flex w-full flex-col items-center gap-2 px-2" aria-label="Menu utama">
+                @foreach ($menu as [$kunci, $nama, $rute, $ik])
+                    <a href="{{ route($rute) }}"
+                       @class([
+                           'flex w-full flex-col items-center gap-1 rounded-[24px] py-3 text-base font-bold transition',
+                           'bg-brand-700 text-white' => $aktif === $kunci,
+                           'text-muted hover:bg-brand-50' => $aktif !== $kunci,
+                       ])
+                       @if ($aktif === $kunci) aria-current="page" @endif>
+                        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $ikon[$ik] !!}</svg>
+                        {{ $nama }}
+                    </a>
+                @endforeach
+            </nav>
+
+            <form method="POST" action="{{ route('logout') }}" class="mt-auto w-full px-2">
+                @csrf
+                <button type="submit" class="flex w-full flex-col items-center gap-1 rounded-[24px] py-3 text-base font-bold text-muted transition hover:bg-brand-50">
+                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $ikon['keluar'] !!}</svg>
+                    Keluar
+                </button>
+            </form>
+        </aside>
+
+        <div class="min-h-screen lg:pl-28">
+            <div class="mx-auto flex min-h-screen w-full max-w-md flex-col lg:max-w-6xl">
+
+                {{-- Kepala (ponsel) --}}
+                <header class="flex items-center justify-between px-5 pt-5 lg:hidden">
+                    <p class="text-2xl font-extrabold text-ink">Airia</p>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="min-h-[48px] rounded-full px-5 text-base font-semibold text-muted hover:bg-white">Keluar</button>
+                    </form>
+                </header>
+
+                <main class="flex-1 px-5 pb-32 pt-4 lg:px-10 lg:pb-12 lg:pt-10">
+                    {{ $slot }}
+                </main>
+
+                {{-- Navigasi bawah (ponsel) --}}
+                <nav class="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md rounded-t-[28px] border-t border-line bg-white px-4 pb-4 pt-3 shadow-card lg:hidden" aria-label="Menu utama">
+                    <div class="grid grid-cols-2 gap-3">
+                        @foreach ($menu as [$kunci, $nama, $rute, $ik])
+                            <a href="{{ route($rute) }}"
+                               @class([
+                                   'flex min-h-[60px] items-center justify-center gap-2 rounded-full text-lg font-bold transition',
+                                   'bg-brand-700 text-white' => $aktif === $kunci,
+                                   'text-muted hover:bg-brand-50' => $aktif !== $kunci,
+                               ])
+                               @if ($aktif === $kunci) aria-current="page" @endif>
+                                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $ikon[$ik] !!}</svg>
+                                {{ $nama }}
+                            </a>
+                        @endforeach
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </body>
+</html>
