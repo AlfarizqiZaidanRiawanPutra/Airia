@@ -6,12 +6,13 @@ import { ambilJson, kirimJson } from './http.js';
 
 export const WARNA = {
     aman: '#22c55e', waspada: '#facc15', kritis: '#ef4444',
-    depot: '#2563eb', simpang: '#9ca3af', rentan: '#7c3aed',
+    depot: '#2563eb', simpang: '#9ca3af', rentan: '#7c3aed', netral: '#cbd5e1',
     jalan: '#64748b', rute: ['#00e5ff', '#ff9100', '#d500f9', '#76ff03'],
 };
 
 /** Hijau aman, kuning waspada (<= 30%), merah kritis / dalam antrean / sedang diantar. */
 export function warnaRumah(t) {
+    if (t.level == null) return WARNA.netral;   // status disembunyikan server (mis. rumah warga lain)
     if (t.status === 'dalam_antrean' || t.status === 'diantar' || t.level <= (t.ambang ?? 10)) return WARNA.kritis;
     if (t.level <= 30) return WARNA.waspada;
     return WARNA.aman;
@@ -24,10 +25,11 @@ export function warnaRumah(t) {
  *  intervalMs  : polling, default 10000
  *  filterTitik : (titik) => boolean, mis. warga hanya melihat rumahnya + depot + simpang
  *  tampilRute  : gambar polyline rute aktif (default true)
+ *  labelJarak  : tampilkan label jarak di jalan (default true)
  *  onData      : callback tiap data baru
  */
 export function buatPeta(elemen, opsi) {
-    const o = { intervalMs: 10000, tampilRute: true, filterTitik: null, urlLevel: null, ...opsi };
+    const o = { intervalMs: 10000, tampilRute: true, labelJarak: true, filterTitik: null, urlLevel: null, ...opsi };
     // preferCanvas: lingkaran & garis digambar di <canvas>, tidak bergantung pada SVG (aman dari bentrok CSS Tailwind)
     const map = L.map(elemen, { maxZoom: 20, zoomControl: true, preferCanvas: true });
     requestAnimationFrame(() => map.invalidateSize());
@@ -46,7 +48,7 @@ export function buatPeta(elemen, opsi) {
     const timpa = new Map();    // titikId -> tambalan lokal (dipakai simulasi)
     const garisRute = new Map(); // kurirId -> polyline
     const terkunci = new Set(); // kurirId yang sedang dianimasikan: rutenya tidak digambar ulang dari server
-    let jumlahJalur = -1, data = null, sudahFit = false, timer = null;
+    let sorotan = null, jumlahJalur = -1, data = null, sudahFit = false, timer = null;
 
     const efektif = (t) => (timpa.has(t.id) ? { ...t, ...timpa.get(t.id) } : t);
     const ll = (id) => { const t = titik.get(id); return t ? [t.lat, t.lng] : null; };
@@ -97,7 +99,7 @@ export function buatPeta(elemen, opsi) {
             m = L.circleMarker([t.lat, t.lng], { radius: 4, color: '#fff', weight: 1, fillColor: WARNA.simpang, fillOpacity: 1 });
         } else {
             m = L.circleMarker([t.lat, t.lng], { radius: 8, color: '#fff', weight: 2, fillColor: warnaRumah(efektif(t)), fillOpacity: 1 });
-            m.bindTooltip(() => { const d = efektif(titik.get(t.id)); return `${d.nama} (${d.level}%)`; });
+            m.bindTooltip(() => { const d = efektif(titik.get(t.id)); return d.level == null ? d.nama : `${d.nama} (${d.level}%)`; });
             if (o.urlLevel && t.galon_id) m.bindPopup(() => popupGalon(titik.get(t.id)));
             if (t.rentan) {
                 cincin.set(t.id, L.circleMarker([t.lat, t.lng], {
@@ -125,6 +127,7 @@ export function buatPeta(elemen, opsi) {
     }
     // 61 label sekaligus terlalu ramai: tampil hanya saat zoom dekat
     const aturLabel = () => {
+        if (!o.labelJarak) return;
         const z = map.getZoom();
         z >= 18 ? lapisLabel.addTo(map) : map.removeLayer(lapisLabel);
         z >= 20 ? lapisLabelKecil.addTo(map) : map.removeLayer(lapisLabelKecil);
@@ -195,5 +198,12 @@ export function buatPeta(elemen, opsi) {
         kunciRute(kurirId) { terkunci.add(kurirId); },
         bukaKunci(kurirId) { terkunci.delete(kurirId); },
         lapisRute,
+        /** Beri cincin biru pada satu titik (mis. rumah milik warga yang login). */
+        sorot(id) {
+            if (sorotan?.id === id) return;
+            sorotan?.cincin.remove(); sorotan = null;
+            const p = ll(id);
+            if (p) sorotan = { id, cincin: L.circleMarker(p, { radius: 18, color: '#0ea5e9', weight: 4, fill: false, interactive: false }).addTo(map) };
+        },
     };
 }
