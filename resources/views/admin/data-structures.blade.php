@@ -1,22 +1,19 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Inspektor Struktur Data</h2>
-    </x-slot>
+<x-admin-layout judul="Inspektor Struktur Data">
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div>
+        <div class="space-y-6">
 
             @if (session('pesan'))
-                <div class="p-3 rounded bg-green-100 text-green-800">{{ session('pesan') }}</div>
+                <div class="p-3 rounded bg-status-aman-bg text-status-aman-text">{{ session('pesan') }}</div>
             @endif
             @error('kurir_id')
-                <div class="p-3 rounded bg-red-100 text-red-800">{{ $message }}</div>
+                <div class="p-3 rounded bg-status-kritis-bg text-status-kritis-text">{{ $message }}</div>
             @enderror
 
             {{-- TREE --}}
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
+            <div class="bg-white p-6 shadow-card rounded-card">
                 <h3 class="font-semibold mb-1">Pohon wilayah (Tree)</h3>
-                <p class="text-sm text-gray-500 mb-3">
+                <p class="text-sm text-muted mb-3">
                     RT &gt; gang &gt; rumah. Jumlah galon kritis (level &le; ambang) dihitung rekursif dengan
                     <code>TreeNode::sum()</code>. Tinggi pohon: {{ $tinggiPohon }}.
                 </p>
@@ -24,19 +21,19 @@
                     @forelse ($pohon as $akar)
                         @include('admin.partials.tree-node', ['node' => $akar])
                     @empty
-                        <li class="text-gray-500">Belum ada data wilayah.</li>
+                        <li class="text-muted">Belum ada data wilayah.</li>
                     @endforelse
                 </ul>
             </div>
 
             {{-- PRIORITY QUEUE --}}
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
+            <div class="bg-white p-6 shadow-card rounded-card">
                 <h3 class="font-semibold mb-1">Antrean permintaan (Priority Queue)</h3>
-                <p class="text-sm text-gray-500 mb-3">Skor lebih besar didahulukan. Skor sama: yang lebih dulu masuk (FIFO).</p>
+                <p class="text-sm text-muted mb-3">Skor lebih besar didahulukan. Skor sama: yang lebih dulu masuk (FIFO).</p>
 
                 <table class="min-w-full text-sm">
                     <thead>
-                        <tr class="text-left text-gray-500 border-b">
+                        <tr class="text-left text-muted border-b">
                             <th class="py-2 pr-4">Posisi</th>
                             <th class="py-2 pr-4">Rumah</th>
                             <th class="py-2 pr-4">Level galon</th>
@@ -58,7 +55,7 @@
                                 <td class="py-2">{{ $p->waktu_masuk }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="py-3 text-gray-500">Antrean kosong.</td></tr>
+                            <tr><td colspan="5" class="py-3 text-muted">Antrean kosong.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -66,41 +63,41 @@
                 @if (count($antrean))
                     <form method="POST" action="{{ route('admin.antrean.tugaskan') }}" class="mt-4 flex gap-2">
                         @csrf
-                        <select name="kurir_id" class="border-gray-300 rounded">
+                        <select name="kurir_id" class="border-line rounded">
                             @foreach ($kurirs as $k)
                                 <option value="{{ $k->id }}">{{ $k->name }}</option>
                             @endforeach
                         </select>
-                        <button class="px-4 py-2 bg-gray-800 text-white rounded">Dequeue: tugaskan permintaan terdepan</button>
+                        <button class="px-4 py-2 bg-brand-700 text-white rounded">Dequeue: tugaskan permintaan terdepan</button>
                     </form>
                 @endif
             </div>
 
             {{-- LINKED LIST --}}
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
+            <div class="bg-white p-6 shadow-card rounded-card">
                 <h3 class="font-semibold mb-1">Daftar tugas tiap kurir (Doubly Linked List)</h3>
-                <p class="text-sm text-gray-500 mb-3">Tiap kotak menyimpan penunjuk ke tugas sebelumnya (prev) dan berikutnya (next).</p>
+                <p class="text-sm text-muted mb-3">Tiap kotak menyimpan penunjuk ke tugas sebelumnya (prev) dan berikutnya (next).</p>
 
                 @foreach ($kurirs as $k)
                     <div class="mb-4">
                         <div class="text-sm font-medium mb-1">{{ $k->name }}</div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-xs text-gray-400">HEAD</span>
+                            <span class="text-xs text-muted">HEAD</span>
                             @forelse ($tugasPerKurir[$k->id] as $t)
-                                <span class="text-gray-400">&rarr;</span>
-                                <div class="border rounded bg-gray-50 px-3 py-2 text-sm">
+                                <span class="text-muted">&rarr;</span>
+                                <div class="border rounded bg-brand-50 px-3 py-2 text-sm">
                                     <div class="font-medium">{{ $t->permintaan->galon->rumah->alamat }}</div>
-                                    <div class="text-xs text-gray-500">
+                                    <div class="text-xs text-muted">
                                         tugas #{{ $t->id }} &middot; prev: {{ $t->prev_id ? '#' . $t->prev_id : 'null' }} &middot; next: {{ $t->next_id ? '#' . $t->next_id : 'null' }}
                                     </div>
                                 </div>
                             @empty
-                                <span class="text-gray-400">&rarr;</span>
-                                <span class="text-gray-500 text-sm">kosong (null)</span>
+                                <span class="text-muted">&rarr;</span>
+                                <span class="text-muted text-sm">kosong (null)</span>
                             @endforelse
                             @if (count($tugasPerKurir[$k->id]))
-                                <span class="text-gray-400">&rarr;</span>
-                                <span class="text-xs text-gray-400">null</span>
+                                <span class="text-muted">&rarr;</span>
+                                <span class="text-xs text-muted">null</span>
                             @endif
                         </div>
                     </div>
@@ -108,9 +105,9 @@
             </div>
 
             {{-- STACK --}}
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
+            <div class="bg-white p-6 shadow-card rounded-card">
                 <h3 class="font-semibold mb-1">Riwayat aktivitas (Stack) dan Undo</h3>
-                <p class="text-sm text-gray-500 mb-3">Elemen paling atas (TOP) adalah aksi terakhir; itu yang dibatalkan oleh pop saat Undo.</p>
+                <p class="text-sm text-muted mb-3">Elemen paling atas (TOP) adalah aksi terakhir; itu yang dibatalkan oleh pop saat Undo.</p>
 
                 <div class="max-w-md">
                     @forelse ($riwayat as $i => $r)
@@ -118,10 +115,10 @@
                             @if ($i === 0)<span class="text-xs mr-1">TOP</span>@endif
                             {{ $r->aksi }}
                             (permintaan #{{ $r->data['permintaan_id'] ?? '-' }}, kurir #{{ $r->data['kurir_id'] ?? '-' }})
-                            <span class="block text-xs font-normal text-gray-500">{{ $r->created_at }}</span>
+                            <span class="block text-xs font-normal text-muted">{{ $r->created_at }}</span>
                         </div>
                     @empty
-                        <p class="text-gray-500">Stack kosong.</p>
+                        <p class="text-muted">Stack kosong.</p>
                     @endforelse
                 </div>
 
@@ -134,14 +131,14 @@
             </div>
 
             {{-- GRAPH + DIJKSTRA --}}
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
+            <div class="bg-white p-6 shadow-card rounded-card">
                 <h3 class="font-semibold mb-1">Peta jalur (Graph) dan Dijkstra</h3>
-                <p class="text-sm text-gray-500 mb-3">Angka pada garis adalah jarak dalam meter. Pilih dua titik untuk mencari jalur terpendek.</p>
+                <p class="text-sm text-muted mb-3">Angka pada garis adalah jarak dalam meter. Pilih dua titik untuk mencari jalur terpendek.</p>
 
                 <form method="GET" action="{{ route('admin.data-structures') }}" class="flex flex-wrap items-end gap-3 mb-4">
                     <div>
                         <label class="block text-sm text-gray-600" for="dari">Dari</label>
-                        <select id="dari" name="dari" class="border-gray-300 rounded" required>
+                        <select id="dari" name="dari" class="border-line rounded" required>
                             <option value="">Pilih titik</option>
                             @foreach ($titiks as $t)
                                 <option value="{{ $t->id }}" @selected($dari === $t->id)>{{ $t->nama }}</option>
@@ -150,17 +147,17 @@
                     </div>
                     <div>
                         <label class="block text-sm text-gray-600" for="ke">Ke</label>
-                        <select id="ke" name="ke" class="border-gray-300 rounded" required>
+                        <select id="ke" name="ke" class="border-line rounded" required>
                             <option value="">Pilih titik</option>
                             @foreach ($titiks as $t)
                                 <option value="{{ $t->id }}" @selected($ke === $t->id)>{{ $t->nama }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <button class="px-4 py-2 bg-gray-800 text-white rounded">Cari jalur terpendek</button>
+                    <button class="px-4 py-2 bg-brand-700 text-white rounded">Cari jalur terpendek</button>
                 </form>
-                @error('dari')<div class="p-3 mb-3 rounded bg-red-100 text-red-800">{{ $message }}</div>@enderror
-                @error('ke')<div class="p-3 mb-3 rounded bg-red-100 text-red-800">{{ $message }}</div>@enderror
+                @error('dari')<div class="p-3 mb-3 rounded bg-status-kritis-bg text-status-kritis-text">{{ $message }}</div>@enderror
+                @error('ke')<div class="p-3 mb-3 rounded bg-status-kritis-bg text-status-kritis-text">{{ $message }}</div>@enderror
 
                 @if ($dari !== null && $ke !== null)
                     @if ($hasilDijkstra)
@@ -174,7 +171,7 @@
                     @endif
                 @endif
 
-                <svg viewBox="0 0 {{ $lebar }} {{ $tinggi }}" class="w-full border rounded bg-gray-50" role="img" aria-label="Graf jalur antar titik">
+                <svg viewBox="0 0 {{ $lebar }} {{ $tinggi }}" class="w-full border rounded bg-brand-50" role="img" aria-label="Graf jalur antar titik">
                     @foreach ($sisi as $e)
                         <line x1="{{ $e['x1'] }}" y1="{{ $e['y1'] }}" x2="{{ $e['x2'] }}" y2="{{ $e['y2'] }}"
                               stroke="{{ $e['dipilih'] ? '#2563eb' : '#cbd5e1' }}" stroke-width="{{ $e['dipilih'] ? 4 : 1.5 }}" />
@@ -193,4 +190,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-admin-layout>

@@ -1,4 +1,4 @@
-@props(['role' => 'warga', 'aktif' => ''])
+@props(['role' => 'warga', 'aktif' => '', 'judul' => null, 'lebar' => false])
 @php
     $ikon = [
         'drop'   => '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>',
@@ -6,12 +6,26 @@
         'check'  => '<path d="M5 13l4 4L19 7"/>',
         'pin'    => '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
         'keluar' => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+        'grid'   => '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+        'list'   => '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+        'layers' => '<path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 13l9 5 9-5"/>',
+        'chart'  => '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+        'users'  => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 4.5a3.5 3.5 0 0 1 0 7M21.5 20c0-2.6-1.4-4.6-3.5-5.4"/>',
     ];
 
     // [kunci, tulisan, nama route, ikon]
-    $menu = $role === 'kurir'
-        ? [['tugas', 'Tugas', 'kurir.dashboard', 'check'], ['peta', 'Peta', 'kurir.peta', 'pin']]
-        : [['galon', 'Galon', 'warga.dashboard', 'drop'], ['riwayat', 'Riwayat', 'warga.riwayat', 'clock']];
+    $menu = match ($role) {
+        'kurir' => [['tugas', 'Tugas', 'kurir.dashboard', 'check'], ['peta', 'Peta', 'kurir.peta', 'pin']],
+        'admin' => array_values(array_filter([
+            ['dasbor', 'Dasbor', 'admin.dashboard', 'grid'],
+            ['antrean', 'Antrean', 'admin.antrean', 'list'],
+            ['struktur', 'Struktur', 'admin.data-structures', 'layers'],
+            ['laporan', 'Laporan', 'admin.reports', 'chart'],
+            \Illuminate\Support\Facades\Route::has('admin.master-data') ? ['master', 'Master', 'admin.master-data', 'users'] : null,
+        ])),
+        default => [['galon', 'Galon', 'warga.dashboard', 'drop'], ['riwayat', 'Riwayat', 'warga.riwayat', 'clock']],
+    };
+    $padat = count($menu) > 2;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -57,7 +71,7 @@
         </aside>
 
         <div class="min-h-screen lg:pl-28">
-            <div class="mx-auto flex min-h-screen w-full max-w-md flex-col lg:max-w-6xl">
+            <div class="mx-auto flex min-h-screen w-full flex-col {{ $lebar ? 'max-w-none lg:max-w-7xl' : 'max-w-md lg:max-w-6xl' }}">
 
                 {{-- Kepala (ponsel) --}}
                 <header class="flex items-center justify-between px-5 pt-5 lg:hidden">
@@ -69,16 +83,21 @@
                 </header>
 
                 <main class="flex-1 px-5 pb-32 pt-4 lg:px-10 lg:pb-12 lg:pt-10">
+                    @if ($judul)
+                        <h1 class="mb-6 text-2xl font-extrabold text-ink lg:mb-8 lg:text-3xl">{{ $judul }}</h1>
+                    @endif
                     {{ $slot }}
                 </main>
 
                 {{-- Navigasi bawah (ponsel) --}}
                 <nav class="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md rounded-t-[28px] border-t border-line bg-white px-4 pb-4 pt-3 shadow-card lg:hidden" aria-label="Menu utama">
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid {{ $padat ? 'gap-1' : 'gap-3' }}" style="grid-template-columns: repeat({{ count($menu) }}, minmax(0, 1fr))">
                         @foreach ($menu as [$kunci, $nama, $rute, $ik])
                             <a href="{{ route($rute) }}"
                                @class([
-                                   'flex min-h-[60px] items-center justify-center gap-2 rounded-full text-lg font-bold transition',
+                                   'flex min-h-[60px] items-center justify-center rounded-full font-bold transition',
+                                   'flex-col gap-0.5 text-sm' => $padat,
+                                   'gap-2 text-lg' => ! $padat,
                                    'bg-brand-700 text-white' => $aktif === $kunci,
                                    'text-muted hover:bg-brand-50' => $aktif !== $kunci,
                                ])
