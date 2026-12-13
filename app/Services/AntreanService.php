@@ -269,4 +269,26 @@ class AntreanService
             return true;
         });
     }
+
+        /** Kurir menekan "Mulai antar": semua tugas yang menunggu menjadi 'diantar' dan galon tujuan berstatus 'diantar'. */
+    public function mulaiAntar(int $kurirId): array
+    {
+        return DB::transaction(function () use ($kurirId) {
+            $tugas = TugasAntar::with('permintaan.galon')
+                ->where('kurir_id', $kurirId)
+                ->where('status', 'ditugaskan')
+                ->get();
+
+            if ($tugas->isEmpty()) {
+                return ['ok' => false, 'pesan' => 'Tidak ada tugas yang menunggu untuk dimulai.'];
+            }
+
+            foreach ($tugas as $t) {
+                $t->update(['status' => 'diantar']);
+                $t->permintaan->galon->update(['status' => 'diantar']);
+            }
+
+            return ['ok' => true, 'jumlah' => $tugas->count(), 'pesan' => 'Pengantaran dimulai.'];
+        });
+    }
 }

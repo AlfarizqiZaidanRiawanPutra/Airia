@@ -34,7 +34,7 @@ class SensorService
                 $sudahAda = true;
             }
 
-            $galon->status = $sudahAda ? 'dalam_antrean' : 'aman';
+            $galon->status = $sudahAda ? ($galon->status === 'diantar' ? 'diantar' : 'dalam_antrean') : 'aman';
             $galon->save();
 
             return $baru;

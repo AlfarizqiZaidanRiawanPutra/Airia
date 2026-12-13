@@ -25,6 +25,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin/api')->name('admin.api.
 Route::middleware(['auth', 'role:kurir'])->prefix('kurir/api')->name('kurir.api.')->group(function () {
     Route::get('/peta', [PetaApiController::class, 'kurir'])->name('peta');
     Route::post('/tugas/{tugas}/tiba', [TugasApiController::class, 'tiba'])->name('tugas.tiba');
+    Route::post('/mulai', [TugasApiController::class, 'mulai'])->name('mulai');
 });
 
 // ===================== WARGA =====================
