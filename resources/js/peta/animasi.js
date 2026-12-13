@@ -34,12 +34,15 @@ function geser(L, marker, titik, mps, batal) {
  * buatPenggerak({ peta, kirimTiba, urlTiba, kecepatan, onStatus })
  *  kirimTiba : true  -> kurir sungguhan: POST urlTiba(tugasId) saat tiba, lalu rumah jadi hijau dari server
  *              false -> simulasi (admin): tidak ada POST, hijau hanya lokal sampai simulasi selesai
+ * onTiba(tugas, respons)  : dipanggil tiap tiba di rumah (respons = JSON /tiba, atau null saat simulasi)
+ * onSelesai(hasil, pesan): hasil = 'selesai' | 'dihentikan' | 'gagal' (pesan = alasan bila gagal)
  * mulai(rute): rute = satu elemen dari data.rute (kurir_id, tugas[], kembali_ke_depot[])
  */
-export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepatan = 12, onStatus = () => {} }) {
+export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepatan = 12, onStatus = () => {}, onTiba = () => {}, onSelesai = () => {} }) {
     const { L } = peta;
     let batal = { dibatalkan: false };
     let jalan = false;
+    let kec = kecepatan;
 
     async function mulai(rute) {
         if (jalan) return;
@@ -57,25 +60,30 @@ export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepat
         try {
             for (const t of tugas) {
                 onStatus(`Menuju ${t.nama}...`);
-                await geser(L, ikon, t.jalur.map(peta.latLng).filter(Boolean), kecepatan, batal);
+                await geser(L, ikon, t.jalur.map(peta.latLng).filter(Boolean), kec, batal);
                 if (batal.dibatalkan) break;
 
                 onStatus(`Tiba di ${t.nama}.`);
                 if (kirimTiba) {
-                    await kirimJson(urlTiba(t.id));          // gagal -> berhenti, lihat catch
+                    const r = await kirimJson(urlTiba(t.id));   // gagal (mis. 409) -> berhenti, lihat catch
+                    onStatus(`Tiba di ${t.nama}. Sisa tugas: ${r.sisa_tugas ?? '-'}`);
+                    onTiba(t, r);
                     await peta.refresh();                      // warna dari server (level 100 = hijau)
                 } else {
                     peta.timpa(t.titik_id, { level: 100, status: 'aman' });
+                    onTiba(t, null);
                 }
-                await tunggu(700);                             // jeda singkat di rumah
+                await tunggu(1200);                            // jeda di rumah supaya perubahan terlihat
             }
             if (!batal.dibatalkan && rute.kembali_ke_depot?.length > 1) {
                 onStatus('Kembali ke depot...');
-                await geser(L, ikon, rute.kembali_ke_depot.map(peta.latLng).filter(Boolean), kecepatan, batal);
+                await geser(L, ikon, rute.kembali_ke_depot.map(peta.latLng).filter(Boolean), kec, batal);
             }
             onStatus(batal.dibatalkan ? 'Dihentikan.' : 'Semua tugas selesai.');
+            onSelesai(batal.dibatalkan ? 'dihentikan' : 'selesai');
         } catch (e) {
             onStatus('Gagal: ' + e.message);
+            onSelesai('gagal', e.message);
         } finally {
             ikon.remove();
             peta.bukaKunci(rute.kurir_id);
@@ -85,5 +93,5 @@ export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepat
         }
     }
 
-    return { mulai, hentikan() { batal.dibatalkan = true; }, get berjalan() { return jalan; } };
+    return { mulai, hentikan() { batal.dibatalkan = true; }, setKecepatan(v) { kec = Number(v) || kec; }, get berjalan() { return jalan; } };
 }
