@@ -136,16 +136,49 @@ export function pasangAlat(peta, urlLevel) {
     async function simpanLevel(level) {
         const t = rumah.get(terpilih);
         if (!t) return;
+        let berhasil = true;
         try {
             await kirimJson(urlLevel(t.galon_id), { level: Number(level) });
         } catch (e) {
+            berhasil = false;
             catat('Gagal mengubah level: ' + e.message);
         }
         menyeret = false;
         await peta.refresh();   // memicu data(): perubahan status dicatat dari sana
+        return berhasil;
     }
 
+    // Kuras perlahan: turun sedikit demi sedikit sampai 0% atau dihentikan.
+    const LANGKAH = 6;       // persen tiap langkah
+    const JEDA_MS = 400;     // jeda antar langkah
+    const tombolKuras = $('alat-kuras');
+    let sesi = 0, menguras = false;
+
+    function hentikanKuras() {
+        menguras = false;
+        sesi++;
+        if (tombolKuras) tombolKuras.textContent = '💧 Kuras perlahan';
+    }
+
+    async function kuras(sesiIni) {
+        const t = rumah.get(terpilih);
+        if (sesiIni !== sesi) return;
+        if (!t || t.level <= 0) { hentikanKuras(); return; }
+        const berhasil = await simpanLevel(Math.max(0, t.level - LANGKAH));
+        if (sesiIni !== sesi) return;
+        if (!berhasil) { hentikanKuras(); return; }
+        setTimeout(() => kuras(sesiIni), JEDA_MS);
+    }
+
+    tombolKuras?.addEventListener('click', () => {
+        if (menguras) { hentikanKuras(); return; }
+        menguras = true;
+        tombolKuras.textContent = '■ Berhenti menguras';
+        kuras(++sesi);
+    });
+
     pilih.addEventListener('change', () => {
+        hentikanKuras();
         terpilih = Number(pilih.value);
         sebelum = null;
         const t = rumah.get(terpilih);
@@ -156,13 +189,14 @@ export function pasangAlat(peta, urlLevel) {
     slider.addEventListener('input', () => {
         const t = rumah.get(terpilih);
         if (!t) return;
+        hentikanKuras();
         menyeret = true;
         gambar(t, Number(slider.value));
     });
     slider.addEventListener('change', () => simpanLevel(slider.value));
 
-    $('alat-b8')?.addEventListener('click', () => simpanLevel(8));
-    $('alat-isi')?.addEventListener('click', () => simpanLevel(100));
+    $('alat-b8')?.addEventListener('click', () => { hentikanKuras(); simpanLevel(8); });
+    $('alat-isi')?.addEventListener('click', () => { hentikanKuras(); simpanLevel(100); });
 
     return { data };
 }

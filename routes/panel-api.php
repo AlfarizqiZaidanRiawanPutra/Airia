@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\PetaApiController;
 use App\Http\Controllers\Admin\SimulasiApiController;
 use App\Http\Controllers\Api\GalonController;
 use App\Http\Controllers\Kurir\TugasApiController;
+use App\Http\Controllers\PosisiKurirController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,10 +30,12 @@ Route::middleware(['auth', 'role:kurir'])->prefix('kurir/api')->name('kurir.api.
     Route::get('/peta', [PetaApiController::class, 'kurir'])->name('peta');
     Route::post('/tugas/{tugas}/tiba', [TugasApiController::class, 'tiba'])->name('tugas.tiba');
     Route::post('/mulai', [TugasApiController::class, 'mulai'])->name('mulai');
+    Route::post('/posisi', [PosisiKurirController::class, 'simpan'])->name('posisi');
 });
 
 // ===================== WARGA =====================
 Route::middleware(['auth', 'role:warga'])->prefix('warga/api')->name('warga.api.')->group(function () {
     Route::get('/peta', [PetaApiController::class, 'warga'])->name('peta');
+    Route::get('/posisi', [PosisiKurirController::class, 'warga'])->name('posisi');
     Route::post('/galon/level', [GalonController::class, 'wargaLevel'])->name('galon.level');
 });

@@ -11,7 +11,7 @@
 
                 mulai() {
                     this.ambil();
-                    setInterval(() => this.ambil(), 10000);
+                    setInterval(() => this.ambil(), 3000);
                 },
 
                 async ambil() {
@@ -67,7 +67,8 @@
             <div class="order-2 flex flex-col gap-3 lg:order-1 lg:col-span-2">
                 <div class="overflow-hidden rounded-[28px] shadow-card lg:rounded-[32px]">
                     <div id="peta-warga" class="peta-kotak !h-[45vh] !rounded-[28px] lg:!h-[70vh] lg:!rounded-[32px]"
-                         data-url-peta="{{ url('/warga/api/peta') }}"></div>
+                         data-url-peta="{{ url('/warga/api/peta') }}"
+                         data-url-posisi="{{ route('warga.api.posisi') }}"></div>
                 </div>
                 <p id="peta-status" class="text-center text-sm text-muted"></p>
                 <div id="warga-info" class="hidden"></div>
