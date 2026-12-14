@@ -1,6 +1,7 @@
 // Entri halaman admin (P-02): peta + God Mode + simulasi rute.
 import { buatPeta } from './peta.js';
 import { buatPenggerak } from './animasi.js';
+import { pasangRingkasan } from './ringkasan.js';
 
 const el = document.getElementById('peta-admin');
 if (el) {
@@ -8,18 +9,26 @@ if (el) {
     const panel = document.getElementById('peta-kurir');
     const pesan = (t) => { if (status) status.textContent = t; };
 
+    // Kartu, tabel permintaan, dan panel kurir: dimuat ulang tiap peta memuat data baru.
+    const ringkasan = pasangRingkasan(document.getElementById('halaman-peta')?.dataset.urlRingkasan);
+    let tugasSimulasi = [];   // id tugas pada rute yang sedang disimulasikan (untuk menyorot baris tabel)
+
     const peta = buatPeta(el, {
         urlPeta: el.dataset.urlPeta,
         urlLevel: (id) => el.dataset.urlLevel.replace('__ID__', id),
         intervalMs: 10000,
         onStatus: (ok, err) => pesan(ok ? 'Data diperbarui ' + new Date().toLocaleTimeString('id-ID') : 'Gagal memuat data: ' + err),
-        onData: (d) => bangunPanel(d),
+        onData: (d) => { bangunPanel(d); ringkasan.muat(); },
     });
 
     // Admin hanya mensimulasikan (tanpa POST /tiba, karena endpoint itu milik peran kurir).
     const penggerak = buatPenggerak({
         peta, kirimTiba: false, kecepatan: 12, onStatus: pesan,
-        onTiba: (t) => tandai(t.id),
+        onTiba: (t) => {
+            tandai(t.id);
+            ringkasan.sorot(tugasSimulasi[tugasSimulasi.indexOf(t.id) + 1] ?? null);   // sorot tujuan berikutnya
+        },
+        onSelesai: () => { tugasSimulasi = []; ringkasan.sorot(null); ringkasan.muat(); },
     });
 
     // Daftar urutan antar, supaya bisa dicocokkan dengan gerakan di peta.
@@ -118,6 +127,8 @@ if (el) {
             b.addEventListener('click', () => {
                 if (penggerak.berjalan) return;
                 tampilUrutan(r);
+                tugasSimulasi = r.tugas.filter((t) => t.status !== 'selesai').map((t) => t.id);
+                ringkasan.sorot(tugasSimulasi[0] ?? null);
                 penggerak.mulai(r);
             });
             panel.append(b);
