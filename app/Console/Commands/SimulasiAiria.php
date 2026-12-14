@@ -3,16 +3,17 @@
 namespace App\Console\Commands;
 
 use App\Models\Galon;
-use App\Models\Permintaan;
+use App\Models\TugasAntar;
 use App\Models\User;
 use App\Services\AntreanService;
 use App\Services\SensorService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Simulasi demo: level air semua rumah turun terus secara acak. Rumah yang menyentuh ambang
  * otomatis masuk antrean (lewat SensorService, sama seperti sensor sungguhan), lalu antrean
- * otomatis ditugaskan ke kurir (lewat AntreanService::tugaskan). Admin tetap bisa mengubah
+ * otomatis ditugaskan ke kurir yang tugasnya paling sedikit (AntreanService::tugaskan). Admin tetap bisa mengubah
  * level lewat God Mode, karena setiap putaran simulasi membaca level terbaru dari database.
  *
  * Jalankan di terminal tersendiri:  php artisan airia:simulasi
@@ -22,15 +23,9 @@ class SimulasiAiria extends Command
 {
     protected $signature = 'airia:simulasi
         {--interval=1 : Detik antar putaran}
-        {--laju-min=0.5 : Laju turun minimum (persen per detik)}
-        {--laju-maks=3 : Laju turun maksimum (persen per detik)}
-        {--kurir=kurir1@airia.test : Email kurir penerima tugas otomatis}
-        {--batas=3 : Tugaskan otomatis kalau permintaan menunggu sudah sebanyak ini}
-        {--tunggu=20 : ...atau kalau permintaan tertua sudah menunggu sekian detik}
         {--acak-awal : Acak level awal semua galon (20-100) agar antrean cepat terbentuk}
         {--tanpa-tugas : Hanya turunkan level, jangan tugaskan otomatis}
-        {--sekali : Jalankan satu putaran lalu berhenti}
-        {--paksa : Izinkan di luar lingkungan local/testing}';
+        {--sekali : Jalankan satu putaran lalu berhenti}';
 
     protected $description = 'Simulasi demo: level galon turun acak, antrean dan penugasan kurir berjalan otomatis';
 
@@ -42,28 +37,25 @@ class SimulasiAiria extends Command
 
     public function handle(SensorService $sensor, AntreanService $antrean): int
     {
-        if (! app()->environment(['local', 'testing']) && ! $this->option('paksa')) {
-            $this->error('Simulasi hanya boleh di lingkungan local/testing. Pakai --paksa kalau memang disengaja.');
+        if (! config('airia.simulasi')) {
+            $this->error('Simulasi nonaktif. Set AIRIA_SIMULASI=true di .env.');
 
             return self::FAILURE;
         }
 
         $interval = max(0.2, (float) $this->option('interval'));
-        $min = (float) $this->option('laju-min');
-        $maks = (float) $this->option('laju-maks');
+        $min = config('airia.laju_min');
+        $maks = config('airia.laju_maks');
         if ($maks < $min) {
             [$min, $maks] = [$maks, $min];
         }
-        $batas = max(1, (int) $this->option('batas'));
-        $tunggu = max(0, (int) $this->option('tunggu'));
         $otomatis = ! $this->option('tanpa-tugas');
 
-        $kurir = $admin = null;
+        $admin = null;
         if ($otomatis) {
-            $kurir = User::where('role', 'kurir')->where('email', $this->option('kurir'))->first();
             $admin = User::where('role', 'admin')->first();
-            if (! $kurir || ! $admin) {
-                $this->error('Kurir (' . $this->option('kurir') . ') atau akun admin tidak ditemukan. Jalankan migrate:fresh --seed dulu.');
+            if (! $admin || ! User::where('role', 'kurir')->exists()) {
+                $this->error('Akun admin atau kurir tidak ditemukan. Jalankan migrate:fresh --seed dulu.');
 
                 return self::FAILURE;
             }
@@ -76,14 +68,21 @@ class SimulasiAiria extends Command
 
         $this->info(sprintf(
             'Simulasi berjalan: laju %.2f-%.2f %%/detik, putaran tiap %.1f detik%s. Ctrl+C untuk berhenti.',
-            $min, $maks, $interval, $otomatis ? ", penugasan otomatis ke {$kurir->name}" : ', tanpa penugasan otomatis'
+            $min, $maks, $interval, $otomatis ? ', dengan penugasan otomatis' : ', tanpa penugasan otomatis'
         ));
+
+        // Disimpan di cache supaya tombol web (satu putaran per request) tetap ingat laju tiap rumah.
+        if ($this->option('acak-awal')) {
+            Cache::forget('airia.simulasi.state');
+        }
+        [$this->laju, $this->sisa] = Cache::get('airia.simulasi.state', [[], []]);
 
         do {
             $this->putaran($sensor, $interval, $min, $maks);
             if ($otomatis) {
-                $this->tugaskanOtomatis($antrean, $kurir, $admin, $batas, $tunggu);
+                $this->tugaskanOtomatis($antrean, $admin);
             }
+            Cache::put('airia.simulasi.state', [$this->laju, $this->sisa], now()->addHour());
             if ($this->option('sekali')) {
                 break;
             }
@@ -121,20 +120,19 @@ class SimulasiAiria extends Command
         }
     }
 
-    /** Tugaskan antrean ke kurir kalau jumlahnya cukup atau yang tertua sudah menunggu lama. */
-    private function tugaskanOtomatis(AntreanService $antrean, User $kurir, User $admin, int $batas, int $tunggu): void
+    /** Tiap permintaan yang menunggu langsung ditugaskan ke kurir dengan tugas aktif paling sedikit. */
+    private function tugaskanOtomatis(AntreanService $antrean, User $admin): void
     {
-        $menunggu = Permintaan::where('status', 'menunggu')->orderBy('waktu_masuk')->orderBy('id')->get();
-        if ($menunggu->isEmpty()) {
-            return;
-        }
-        $tertua = abs($menunggu->first()->waktu_masuk->diffInSeconds(now()));
-        if ($menunggu->count() < $batas && $tertua < $tunggu) {
-            return;
-        }
+        foreach ($antrean->antrean()->toArray() as $p) {
+            $kurir = User::where('role', 'kurir')->orderBy('id')->get()
+                ->sortBy(fn ($k) => TugasAntar::where('kurir_id', $k->id)
+                    ->whereIn('status', ['ditugaskan', 'diantar'])
+                    ->count())
+                ->first();
 
-        $hasil = $antrean->tugaskan($kurir->id, $admin->id, $menunggu->pluck('id')->map(fn ($i) => (int) $i)->all());
-        $this->info('      ' . ($hasil['pesan'] ?? 'Penugasan otomatis selesai.'));
+            $hasil = $antrean->tugaskan($kurir->id, $admin->id, [$p->id]);
+            $this->info('      ' . $kurir->name . ': ' . $hasil['pesan']);
+        }
     }
 
     private function acak(float $a, float $b): float

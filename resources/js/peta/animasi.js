@@ -2,7 +2,16 @@
 // (Tidak memakai Leaflet.MovingMarker agar tidak bergantung pada kecocokan versi Leaflet.)
 import { kirimJson } from './http.js';
 
-const tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Jeda singkat yang waktunya tidak berjalan selama animasi di-pause. */
+function tunggu(ms, kontrol) {
+    return new Promise((selesai) => {
+        let sisa = ms;
+        const t = setInterval(() => {
+            if (!kontrol.dijeda) sisa -= 100;
+            if (sisa <= 0 || kontrol.dibatalkan) { clearInterval(t); selesai(); }
+        }, 100);
+    });
+}
 
 /** Geser marker sepanjang daftar [lat,lng] dengan kecepatan tetap (m/detik). */
 function geser(L, marker, titik, mps, batal) {
@@ -13,11 +22,12 @@ function geser(L, marker, titik, mps, batal) {
         for (let i = 1; i < pts.length; i++) kum.push(kum[i - 1] + pts[i - 1].distanceTo(pts[i]));
         const total = kum[kum.length - 1];
         let seg = 1;
-        const t0 = performance.now();
+        let lalu = performance.now(), d = 0;
 
         const frame = (now) => {
             if (batal.dibatalkan) { selesai(); return; }
-            const d = ((now - t0) / 1000) * mps;
+            if (!batal.dijeda) d += (Math.max(0, now - lalu) / 1000) * mps;
+            lalu = now;
             if (d >= total) { marker.setLatLng(pts[pts.length - 1]); selesai(); return; }
             while (seg < kum.length - 1 && kum[seg] < d) seg++;
             const f = (d - kum[seg - 1]) / ((kum[seg] - kum[seg - 1]) || 1);
@@ -43,13 +53,14 @@ export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepat
     let batal = { dibatalkan: false };
     let jalan = false;
     let kec = kecepatan;
+    let dijeda = false;
 
     async function mulai(rute) {
         if (jalan) return;
         const tugas = (rute.tugas ?? []).filter((t) => t.status !== 'selesai');
         if (!tugas.length) { onStatus('Tidak ada tugas aktif.'); return; }
 
-        jalan = true; batal = { dibatalkan: false };
+        jalan = true; batal = { dibatalkan: false, dijeda };
         peta.kunciRute(rute.kurir_id);
         const awal = peta.latLng(tugas[0].jalur[0]);
         const ikon = L.marker(awal, {
@@ -73,7 +84,7 @@ export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepat
                     peta.timpa(t.titik_id, { level: 100, status: 'aman' });
                     onTiba(t, null);
                 }
-                await tunggu(1200);                            // jeda di rumah supaya perubahan terlihat
+                await tunggu(1200, batal);                     // jeda di rumah supaya perubahan terlihat
             }
             if (!batal.dibatalkan && rute.kembali_ke_depot?.length > 1) {
                 onStatus('Kembali ke depot...');
@@ -93,5 +104,5 @@ export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepat
         }
     }
 
-    return { mulai, hentikan() { batal.dibatalkan = true; }, setKecepatan(v) { kec = Number(v) || kec; }, get berjalan() { return jalan; } };
+    return { mulai, hentikan() { batal.dibatalkan = true; }, setKecepatan(v) { kec = Number(v) || kec; }, jeda(v) { dijeda = v; batal.dijeda = v; }, get berjalan() { return jalan; } };
 }
