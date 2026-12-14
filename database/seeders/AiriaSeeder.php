@@ -16,7 +16,7 @@ class AiriaSeeder extends Seeder
     public function run(): void
     {
         mt_srand(2026); // level awal galon sama di semua laptop
-        $pass = Hash::make('password');
+        $pass = Hash::make(env('SEED_PASSWORD', 'password'));
 
         User::forceCreate(['name' => 'Pengurus RT', 'email' => 'admin@airia.test',  'password' => $pass, 'role' => 'admin']);
         User::forceCreate(['name' => 'Kurir Satu',  'email' => 'kurir1@airia.test', 'password' => $pass, 'role' => 'kurir']);
