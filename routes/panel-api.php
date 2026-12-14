@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\PenugasanApiController;
 use App\Http\Controllers\Admin\PetaApiController;
+use App\Http\Controllers\Admin\SimulasiApiController;
 use App\Http\Controllers\Api\GalonController;
 use App\Http\Controllers\Kurir\TugasApiController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin/api')->name('admin.api.
     Route::post('/tugaskan', [PenugasanApiController::class, 'tugaskan'])->name('tugaskan');
     Route::post('/undo', [PenugasanApiController::class, 'undo'])->name('undo');
     Route::post('/galon/{galon}/level', [GalonController::class, 'adminLevel'])->name('galon.level');
+    Route::post('/simulasi', [SimulasiApiController::class, 'putaran'])->name('simulasi');
+    Route::post('/simulasi/reset', [SimulasiApiController::class, 'reset'])->name('simulasi.reset');
 });
 
 // ===================== KURIR =====================

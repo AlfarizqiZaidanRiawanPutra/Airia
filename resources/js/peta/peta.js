@@ -101,11 +101,6 @@ export function buatPeta(elemen, opsi) {
             m = L.circleMarker([t.lat, t.lng], { radius: 8, color: '#fff', weight: 2, fillColor: warnaRumah(efektif(t)), fillOpacity: 1 });
             m.bindTooltip(() => { const d = efektif(titik.get(t.id)); return d.level == null ? d.nama : `${d.nama} (${d.level}%)`; });
             if (o.urlLevel && t.galon_id) m.bindPopup(() => popupGalon(titik.get(t.id)));
-            if (t.rentan) {
-                cincin.set(t.id, L.circleMarker([t.lat, t.lng], {
-                    radius: 14, color: WARNA.rentan, weight: 3, fill: false, interactive: false,
-                }).addTo(map));
-            }
         }
         m.addTo(map);
         marker.set(t.id, m);
