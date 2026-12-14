@@ -1,57 +1,68 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Peta Pengantaran</h2>
-    </x-slot>
-
+<x-kurir-layout aktif="peta">
     @vite(['resources/js/peta/kurir.js'])
 
-    <div class="py-6">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white p-4 shadow-sm sm:rounded-lg space-y-3">
-                <div class="peta-legenda">
-                    <span><i style="background:#22c55e"></i>Aman</span>
-                    <span><i style="background:#facc15"></i>Waspada</span>
-                    <span><i style="background:#ef4444"></i>Kritis / antrean</span>
-                    <span><i style="background:#2563eb"></i>Depot</span>
-                    <span><i style="border:3px solid #7c3aed;background:#fff"></i>Rumah rentan</span>
-                </div>
+    <div class="grid gap-5 lg:grid-cols-3 lg:gap-8">
 
-                <div id="peta-kurir" class="peta-kotak" style="height:60vh"
+        {{-- Peta + legenda --}}
+        <div class="space-y-3 lg:col-span-2">
+            <div class="overflow-hidden rounded-[28px] bg-white p-3 shadow-card lg:rounded-[32px]">
+                <div id="peta-kurir" class="peta-kotak !rounded-[24px]" style="height:60vh;min-height:360px"
                      data-url-peta="{{ url('/kurir/api/peta') }}"
                      data-url-tiba="{{ url('/kurir/api/tugas/__ID__/tiba') }}"></div>
+            </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    <button id="kurir-mulai" type="button" class="px-4 py-2 rounded bg-blue-600 text-white text-sm disabled:opacity-50" disabled>▶ Mulai antar</button>
-                    <button id="kurir-henti" type="button" class="px-4 py-2 rounded bg-gray-600 text-white text-sm disabled:opacity-50" disabled>■ Berhenti</button>
-                    <label class="text-sm text-gray-700">Kecepatan
-                        <select id="kurir-kecepatan" class="text-sm border-gray-300 rounded">
-                            <option value="4">Lambat</option>
-                            <option value="8" selected>Normal</option>
-                            <option value="16">Cepat</option>
-                        </select>
-                    </label>
-                    <label class="text-sm text-gray-700 inline-flex items-center gap-1">
-                        <input id="kurir-otomatis" type="checkbox" class="rounded border-gray-300">
-                        Mode otomatis
-                    </label>
-                    <span id="peta-status" class="text-sm text-gray-600">Memuat data...</span>
-                </div>
+            <div class="peta-legenda !text-base px-2">
+                <span><i style="background:#22c55e"></i>Aman</span>
+                <span><i style="background:#facc15"></i>Waspada</span>
+                <span><i style="background:#ef4444"></i>Kritis / antrean</span>
+                <span><i style="background:#2563eb"></i>Depot</span>
+                <span><i style="border:3px solid #7c3aed;background:#fff"></i>Rumah rentan</span>
+            </div>
+        </div>
 
-                <p id="kurir-progres" class="text-sm text-gray-700"></p>
-                <p id="kurir-total" class="text-xs text-gray-500"></p>
-                <p id="kurir-hasil" class="text-sm font-semibold"></p>
+        {{-- Tombol, status, dan tugas --}}
+        <div class="space-y-5">
+            <div class="space-y-3 rounded-[28px] bg-white p-5 shadow-card">
+                <button id="kurir-mulai" type="button" disabled
+                        class="flex min-h-[60px] w-full items-center justify-center rounded-full bg-brand-700 text-lg font-extrabold text-white transition hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:opacity-50">
+                    Mulai antar
+                </button>
+                <button id="kurir-henti" type="button" disabled
+                        class="flex min-h-[48px] w-full items-center justify-center rounded-full border-2 border-brand-700 bg-white text-lg font-bold text-brand-700 transition hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:opacity-50">
+                    Berhenti
+                </button>
 
-                <div class="grid md:grid-cols-2 gap-4">
-                    <div>
-                        <h3 class="text-sm font-semibold text-gray-700">Tugas berikutnya</h3>
-                        <ol id="kurir-tugas" class="list-decimal ml-5 text-sm text-gray-700"></ol>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-semibold text-gray-700">Sudah diantar</h3>
-                        <ul id="kurir-log" class="ml-1 text-sm text-green-700"></ul>
-                    </div>
-                </div>
+                <label class="flex min-h-[48px] items-center justify-between gap-3 text-lg text-ink">
+                    <span class="font-bold">Kecepatan</span>
+                    <select id="kurir-kecepatan"
+                            class="min-h-[48px] rounded-full border-2 border-line bg-white px-4 text-lg text-ink focus:border-brand-500 focus:ring-brand-500">
+                        <option value="4">Lambat</option>
+                        <option value="8" selected>Normal</option>
+                        <option value="16">Cepat</option>
+                    </select>
+                </label>
+
+                <label class="flex min-h-[48px] cursor-pointer items-center gap-3 text-lg text-ink">
+                    <input id="kurir-otomatis" type="checkbox"
+                           class="h-6 w-6 rounded border-2 border-line text-brand-700 focus:ring-brand-500">
+                    <span class="font-bold">Mode otomatis</span>
+                </label>
+
+                <p id="peta-status" class="text-base text-muted">Memuat data...</p>
+                <p id="kurir-progres" class="text-base text-ink"></p>
+                <p id="kurir-total" class="text-sm text-muted"></p>
+                <p id="kurir-hasil" class="text-lg font-extrabold text-ink"></p>
+            </div>
+
+            <div class="rounded-[28px] bg-white p-5 shadow-card">
+                <h2 class="text-xl font-extrabold text-ink">Tugas berikutnya</h2>
+                <ol id="kurir-tugas" class="ml-5 mt-3 list-decimal space-y-2 text-lg text-ink"></ol>
+            </div>
+
+            <div class="rounded-[28px] bg-white p-5 shadow-card">
+                <h2 class="text-xl font-extrabold text-ink">Sudah diantar</h2>
+                <ul id="kurir-log" class="ml-1 mt-3 space-y-2 text-lg text-status-aman-text"></ul>
             </div>
         </div>
     </div>
-</x-app-layout>
+</x-kurir-layout>

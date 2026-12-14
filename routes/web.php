@@ -34,11 +34,21 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // === AKHIR BLOK TEMAN A ===
 });
+
 Route::middleware(['auth', 'role:kurir'])->prefix('kurir')->name('kurir.')->group(function () {
-    Route::view('/', 'kurir.dashboard')->name('dashboard');
+    // === ROUTE TEMAN B (kurir): tulis route baru di antara penanda ini saja ===
+    Route::get('/', [\App\Http\Controllers\Kurir\PanelController::class, 'tugas'])->name('dashboard'); // P-06 Tugas
+    Route::get('/data', [\App\Http\Controllers\Kurir\PanelController::class, 'data'])->name('data'); // data Tugas (JSON)
+    Route::view('/peta', 'kurir.dashboard')->name('peta'); // peta kurir (halaman lama)
+    // === AKHIR BLOK TEMAN B (kurir) ===
 });
+
 Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->group(function () {
-    Route::view('/', 'warga.dashboard')->name('dashboard');
+    // === ROUTE TEMAN B (warga): tulis route baru di antara penanda ini saja ===
+    Route::get('/', [\App\Http\Controllers\Warga\PanelController::class, 'beranda'])->name('dashboard'); // P-07 Beranda
+    Route::get('/lacak', [\App\Http\Controllers\Warga\PanelController::class, 'lacak'])->name('lacak'); // P-07 Lacak
+    Route::get('/riwayat', [\App\Http\Controllers\Warga\PanelController::class, 'riwayat'])->name('riwayat'); // P-07 Riwayat
+    // === AKHIR BLOK TEMAN B (warga) ===
 });
 
 Route::middleware('auth')->group(function () {

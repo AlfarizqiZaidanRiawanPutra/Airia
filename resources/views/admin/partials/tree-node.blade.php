@@ -1,15 +1,15 @@
 <li class="py-0.5">
     <div class="flex items-center gap-2">
-        <span class="text-xs uppercase text-gray-400 w-12">{{ $node['tipe'] }}</span>
+        <span class="text-xs uppercase text-muted w-12">{{ $node['tipe'] }}</span>
         <span class="{{ $node['tipe'] === 'rumah' ? '' : 'font-semibold' }}">{{ $node['label'] }}</span>
 
         @if ($node['tipe'] === 'rumah')
-            <span class="text-sm text-gray-500">galon {{ $node['level'] ?? '-' }}%</span>
+            <span class="text-sm text-muted">galon {{ $node['level'] ?? '-' }}%</span>
             @if ($node['kritis'] > 0)
-                <span class="px-2 py-0.5 text-xs rounded bg-red-100 text-red-800">kritis</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-status-kritis-bg text-status-kritis-text">kritis</span>
             @endif
         @else
-            <span class="px-2 py-0.5 text-xs rounded {{ $node['kritis'] > 0 ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800' }}">
+            <span class="px-2 py-0.5 text-xs rounded {{ $node['kritis'] > 0 ? 'bg-status-kritis-bg text-status-kritis-text' : 'bg-status-aman-bg text-status-aman-text' }}">
                 {{ $node['kritis'] }} galon kritis
             </span>
         @endif
