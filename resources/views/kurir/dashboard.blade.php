@@ -8,7 +8,9 @@
             <div class="overflow-hidden rounded-[28px] bg-white p-3 shadow-card lg:rounded-[32px]">
                 <div id="peta-kurir" class="peta-kotak !rounded-[24px]" style="height:60vh;min-height:360px"
                      data-url-peta="{{ url('/kurir/api/peta') }}"
-                     data-url-tiba="{{ url('/kurir/api/tugas/__ID__/tiba') }}"></div>
+                     data-url-tiba="{{ url('/kurir/api/tugas/__ID__/tiba') }}"
+                     data-url-mulai="{{ route('kurir.api.mulai') }}"
+                     data-url-posisi="{{ route('kurir.api.posisi') }}"></div>
             </div>
 
             <div class="peta-legenda !text-base px-2">
@@ -16,7 +18,6 @@
                 <span><i style="background:#facc15"></i>Waspada</span>
                 <span><i style="background:#ef4444"></i>Kritis / antrean</span>
                 <span><i style="background:#2563eb"></i>Depot</span>
-                <span><i style="border:3px solid #7c3aed;background:#fff"></i>Rumah rentan</span>
             </div>
         </div>
 

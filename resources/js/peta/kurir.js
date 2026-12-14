@@ -2,6 +2,7 @@
 // Mode otomatis: begitu ada tugas baru, rute langsung dijalankan; setelah habis, menunggu tugas berikutnya.
 import { buatPeta } from './peta.js';
 import { buatPenggerak } from './animasi.js';
+import { kirimJson } from './http.js';
 
 const el = document.getElementById('peta-kurir');
 if (el) {
@@ -11,7 +12,7 @@ if (el) {
     const tMulai = $('kurir-mulai'), tHenti = $('kurir-henti'), pilihKec = $('kurir-kecepatan'), otomatis = $('kurir-otomatis');
     const pesan = (t) => { if (status) status.textContent = t; };
 
-    let total = 0, selesai = 0, totalSesi = 0, menunggu = false;
+    let total = 0, selesai = 0, totalSesi = 0, menunggu = false, berangkat = false;
 
     // ingat pilihan "Otomatis" walau halaman dimuat ulang (storage bisa gagal, jadi dibungkus try/catch)
     const KUNCI = 'airia.kurir.otomatis';
@@ -28,7 +29,14 @@ if (el) {
         onData: (d) => { tampilTugas(d); aturTombol(); cobaOtomatis(); },
     });
 
+    // Cukup kirim sekali per ruas (jalur + kecepatan); halaman warga menghitung posisinya sendiri.
+    function laporRuas(titik, mps) {
+        kirimJson(el.dataset.urlPosisi, { titik: titik.map((p) => [p.lat, p.lng]), mps })
+            .catch(() => { /* ruas berikutnya akan menyusul */ });
+    }
+
     const penggerak = buatPenggerak({
+        onRuas: laporRuas,
         peta, kirimTiba: true, kecepatan: Number(pilihKec?.value) || 8,
         urlTiba: (id) => el.dataset.urlTiba.replace('__ID__', id),
         onStatus: (t) => { pesan(t); aturTombol(); },
@@ -74,9 +82,23 @@ if (el) {
         if (tHenti) tHenti.disabled = !penggerak.berjalan;
     }
 
-    function mulaiRute() {
+    async function mulaiRute() {
         const r = ruteSaya();
-        if (!r || penggerak.berjalan) return;
+        if (!r || penggerak.berjalan || berangkat) return;
+
+        // Catat di server bahwa pengantaran dimulai, supaya halaman warga masuk tahap "Diantar".
+        if (r.tugas.some((t) => t.status === 'ditugaskan')) {
+            berangkat = true;
+            try {
+                await kirimJson(el.dataset.urlMulai);
+            } catch (e) {
+                matikanOtomatis();
+                pesan('Gagal memulai antar: ' + e.message);
+                return;
+            } finally {
+                berangkat = false;
+            }
+        }
         total = r.tugas.filter((t) => t.status !== 'selesai').length; selesai = 0;
         if (!total) return;
         if (progres) progres.textContent = `Progres: 0 dari ${total} tugas selesai`;

@@ -14,7 +14,7 @@ function tunggu(ms, kontrol) {
 }
 
 /** Geser marker sepanjang daftar [lat,lng] dengan kecepatan tetap (m/detik). */
-function geser(L, marker, titik, mps, batal) {
+function geser(L, marker, titik, mps, batal, onRuas) {
     return new Promise((selesai) => {
         if (titik.length < 2) { selesai(); return; }
         const pts = titik.map((p) => L.latLng(p));
@@ -25,7 +25,7 @@ function geser(L, marker, titik, mps, batal) {
         let lalu = performance.now(), d = 0;
 
         const frame = (now) => {
-            if (batal.dibatalkan) { selesai(); return; }
+            if (batal.dibatalkan) { onRuas([marker.getLatLng()], 0); selesai(); return; }
             if (!batal.dijeda) d += (Math.max(0, now - lalu) / 1000) * mps;
             lalu = now;
             if (d >= total) { marker.setLatLng(pts[pts.length - 1]); selesai(); return; }
@@ -36,6 +36,7 @@ function geser(L, marker, titik, mps, batal) {
             requestAnimationFrame(frame);
         };
         marker.setLatLng(pts[0]);
+        onRuas(pts, mps);
         requestAnimationFrame(frame);
     });
 }
@@ -48,7 +49,7 @@ function geser(L, marker, titik, mps, batal) {
  * onSelesai(hasil, pesan): hasil = 'selesai' | 'dihentikan' | 'gagal' (pesan = alasan bila gagal)
  * mulai(rute): rute = satu elemen dari data.rute (kurir_id, tugas[], kembali_ke_depot[])
  */
-export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepatan = 12, onStatus = () => {}, onTiba = () => {}, onSelesai = () => {} }) {
+export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepatan = 12, onStatus = () => {}, onTiba = () => {}, onSelesai = () => {}, onRuas = () => {} }) {
     const { L } = peta;
     let batal = { dibatalkan: false };
     let jalan = false;
@@ -71,7 +72,7 @@ export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepat
         try {
             for (const t of tugas) {
                 onStatus(`Menuju ${t.nama}...`);
-                await geser(L, ikon, t.jalur.map(peta.latLng).filter(Boolean), kec, batal);
+                await geser(L, ikon, t.jalur.map(peta.latLng).filter(Boolean), kec, batal, onRuas);
                 if (batal.dibatalkan) break;
 
                 onStatus(`Tiba di ${t.nama}.`);
@@ -88,7 +89,7 @@ export function buatPenggerak({ peta, kirimTiba = false, urlTiba = null, kecepat
             }
             if (!batal.dibatalkan && rute.kembali_ke_depot?.length > 1) {
                 onStatus('Kembali ke depot...');
-                await geser(L, ikon, rute.kembali_ke_depot.map(peta.latLng).filter(Boolean), kec, batal);
+                await geser(L, ikon, rute.kembali_ke_depot.map(peta.latLng).filter(Boolean), kec, batal, onRuas);
             }
             onStatus(batal.dibatalkan ? 'Dihentikan.' : 'Semua tugas selesai.');
             onSelesai(batal.dibatalkan ? 'dihentikan' : 'selesai');

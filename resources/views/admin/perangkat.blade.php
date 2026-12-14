@@ -89,6 +89,7 @@
                 <label class="flex min-h-touch cursor-pointer items-center gap-2 text-base font-bold text-ink">
                     <input id="alat-suara" type="checkbox" class="h-6 w-6 rounded border-2 border-line text-brand-700 focus:ring-brand-500"> Suara buzzer
                 </label>
+                <x-ui.button variant="secondary" id="alat-kuras">💧 Kuras perlahan</x-ui.button>
                 <x-ui.button variant="secondary" id="alat-b8">Turunkan ke 8%</x-ui.button>
                 <x-ui.button id="alat-isi">Isi ulang (galon diganti)</x-ui.button>
             </div>
