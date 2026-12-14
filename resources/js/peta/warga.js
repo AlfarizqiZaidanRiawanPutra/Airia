@@ -39,16 +39,71 @@ if (el) {
         info.replaceChildren(...baris.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
     }
 
-    // Server belum menyimpan posisi GPS kurir, jadi ikon diletakkan di awal rute (depot) sebagai perkiraan.
+    // Server belum menyimpan posisi GPS kurir, jadi posisinya hanya PERKIRAAN:
+    //  - belum diantar : ikon diam di depot (awal rute)
+    //  - sedang diantar: ikon bergerak sendiri dari depot ke rumah ini dengan kecepatan tetap (tidak sinkron dengan layar kurir)
+    const MPS = 10;   // meter per detik
+    const kurangiGerak = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    let mulaiMs = null, raf = null;
+
+    function hentikanGerak(ulang) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = null;
+        if (ulang) mulaiMs = null;
+    }
+
+    /** Semua titik rute dari depot sampai rumah ini (rumah lain di antaranya ikut dilewati). */
+    function titikKeRumahku(d) {
+        const rute = d.rute?.[0], r = d.rumahku;
+        if (!rute || !r) return [];
+        const ids = [];
+        for (const t of rute.tugas) {
+            (t.jalur ?? []).forEach((id) => { if (ids[ids.length - 1] !== id) ids.push(id); });
+            if (t.titik_id === r.titik_id) break;
+        }
+        return ids.map(peta.latLng).filter(Boolean);
+    }
+
+    function gerakkan(titik) {
+        hentikanGerak(false);
+        if (titik.length < 2 || !ikon) return;
+        const L = peta.L;
+        const pts = titik.map((p) => L.latLng(p));
+        const kum = [0];
+        for (let i = 1; i < pts.length; i++) kum.push(kum[i - 1] + pts[i - 1].distanceTo(pts[i]));
+        const total = kum[kum.length - 1];
+        if (mulaiMs === null) mulaiMs = performance.now();
+
+        const frame = (now) => {
+            const jarak = ((now - mulaiMs) / 1000) * MPS;
+            if (jarak >= total) { ikon.setLatLng(pts[pts.length - 1]); raf = null; return; }   // sudah sampai: diam di rumah
+            let i = 1;
+            while (i < kum.length - 1 && kum[i] < jarak) i++;
+            const f = (jarak - kum[i - 1]) / ((kum[i] - kum[i - 1]) || 1);
+            const a = pts[i - 1], b = pts[i];
+            ikon.setLatLng([a.lat + (b.lat - a.lat) * f, a.lng + (b.lng - a.lng) * f]);
+            raf = requestAnimationFrame(frame);
+        };
+        raf = requestAnimationFrame(frame);
+    }
+
     function letakKurir(d) {
         const rute = d.rute?.[0];
-        const p = rute ? peta.latLng(rute.titik_ids[0]) : null;
-        if (!p) { ikon?.remove(); ikon = null; return; }
+        const depot = rute ? peta.latLng(rute.titik_ids[0]) : null;
+        if (!depot) { hentikanGerak(true); ikon?.remove(); ikon = null; return; }
+
         if (!ikon) {
-            ikon = peta.L.marker(p, {
+            ikon = peta.L.marker(depot, {
                 icon: peta.L.divIcon({ className: '', html: '<div class="kurir-ikon">🛵</div>', iconSize: [26, 26], iconAnchor: [13, 13] }),
                 zIndexOffset: 1000, interactive: false,
             }).addTo(peta.map).bindTooltip('Perkiraan posisi kurir');
-        } else ikon.setLatLng(p);
+        }
+
+        if (d.rumahku?.status === 'diantar' && !kurangiGerak) {
+            gerakkan(titikKeRumahku(d));
+        } else {
+            hentikanGerak(true);
+            ikon.setLatLng(depot);
+        }
     }
 }
