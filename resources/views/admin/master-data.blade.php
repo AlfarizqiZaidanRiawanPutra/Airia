@@ -1,217 +1,199 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Master Data</h2>
-    </x-slot>
+<x-admin-layout judul="Akun">
+    @php
+        $galatWarga = $errors->hasBag('warga');
+        // Satu gaya untuk semua kolom isian: besar, lembut, mudah disentuh.
+        $input = 'mt-1 block w-full min-h-touch rounded-2xl border-2 border-line bg-white px-4 text-lg text-ink placeholder:text-muted/60 focus:border-brand-500 focus:ring-brand-500';
+        $label = 'block text-base font-bold text-ink';
+        $kotakCentang = 'inline-flex min-h-touch cursor-pointer items-center gap-2 rounded-full bg-brand-50 px-4 text-lg font-bold text-ink';
+        $centang = 'h-6 w-6 rounded border-2 border-line text-brand-700 focus:ring-brand-500';
+    @endphp
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="space-y-5 lg:space-y-6">
 
-            @if (session('pesan'))
-                <div class="p-3 rounded bg-green-100 text-green-800">{{ session('pesan') }}</div>
+        @if (session('pesan'))
+            <div class="rounded-card bg-status-aman-bg p-4 text-lg font-bold text-status-aman-text" role="status">{{ session('pesan') }}</div>
+        @endif
+
+        {{-- KURIR --}}
+        <section class="rounded-card bg-white p-5 shadow-card lg:p-6">
+            <h2 class="text-xl font-extrabold text-ink">Kurir</h2>
+
+            <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                @forelse ($kurirs as $k)
+                    <li class="rounded-[24px] bg-brand-50 p-4">
+                        <p class="text-lg font-extrabold text-ink">{{ $k->name }}</p>
+                        <p class="text-base text-muted">{{ $k->email }}</p>
+                    </li>
+                @empty
+                    <li class="text-base text-muted">Belum ada kurir.</li>
+                @endforelse
+            </ul>
+
+            @if ($errors->kurir->any())
+                <div class="mt-4 rounded-[24px] bg-status-kritis-bg p-4 text-base font-bold text-status-kritis-text">
+                    @foreach ($errors->kurir->all() as $pesan)<div>{{ $pesan }}</div>@endforeach
+                </div>
             @endif
 
-            @php $galatWarga = $errors->hasBag('warga'); @endphp
-
-            {{-- DAFTAR KURIR + FORM --}}
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
-                <h3 class="font-semibold mb-3">Akun kurir</h3>
-
-                <table class="min-w-full text-sm mb-4">
-                    <thead>
-                        <tr class="text-left text-gray-500 border-b">
-                            <th class="py-2 pr-4">Nama</th>
-                            <th class="py-2">Email</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($kurirs as $k)
-                            <tr class="border-b">
-                                <td class="py-2 pr-4">{{ $k->name }}</td>
-                                <td class="py-2">{{ $k->email }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="2" class="py-3 text-gray-500">Belum ada kurir.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-
-                @if ($errors->kurir->any())
-                    <div class="p-3 mb-3 rounded bg-red-100 text-red-800 text-sm">
-                        @foreach ($errors->kurir->all() as $pesan)<div>{{ $pesan }}</div>@endforeach
-                    </div>
-                @endif
-
-                <form method="POST" action="{{ route('admin.master-data.kurir') }}" class="flex flex-wrap items-end gap-3">
-                    @csrf
-                    <div>
-                        <label class="block text-sm text-gray-600" for="kurir_name">Nama</label>
-                        <input id="kurir_name" name="name" type="text" required class="border-gray-300 rounded">
-                    </div>
-                    <div>
-                        <label class="block text-sm text-gray-600" for="kurir_email">Email</label>
-                        <input id="kurir_email" name="email" type="email" required placeholder="kurir3@airia.test" class="border-gray-300 rounded">
-                    </div>
-                    <div>
-                        <label class="block text-sm text-gray-600" for="kurir_password">Kata sandi (min. 8)</label>
-                        <input id="kurir_password" name="password" type="password" required minlength="8" class="border-gray-300 rounded">
-                    </div>
-                    <button class="px-4 py-2 bg-gray-800 text-white rounded">Tambah kurir</button>
-                </form>
-            </div>
-
-            {{-- DAFTAR WARGA + UBAH FLAG --}}
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
-                <h3 class="font-semibold mb-1">Akun warga dan rumah</h3>
-                <p class="text-sm text-gray-500 mb-3">
-                    Centang kelompok rentan lalu klik Simpan. Tiap kelompok menambah skor prioritas 1 (skor 1 sampai 4).
-                    Perubahan hanya berlaku untuk permintaan berikutnya, bukan yang sudah ada di antrean.
-                </p>
-
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-sm">
-                        <thead>
-                            <tr class="text-left text-gray-500 border-b">
-                                <th class="py-2 pr-4">Warga</th>
-                                <th class="py-2 pr-4">Rumah</th>
-                                <th class="py-2 pr-4">Galon</th>
-                                <th class="py-2 pr-4">Titik peta</th>
-                                <th class="py-2">Flag rentan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($warga as $w)
-                                <tr class="border-b align-top">
-                                    <td class="py-2 pr-4">
-                                        <div class="font-medium">{{ $w['user']?->name ?? '-' }}</div>
-                                        <div class="text-xs text-gray-500">{{ $w['user']?->email }}</div>
-                                    </td>
-                                    <td class="py-2 pr-4">
-                                        <div>{{ $w['nama_rumah'] }}</div>
-                                        <div class="text-xs text-gray-500">{{ $w['gang'] }}</div>
-                                    </td>
-                                    <td class="py-2 pr-4">{{ $w['level'] !== null ? $w['level'] . '%' : '-' }}</td>
-                                    <td class="py-2 pr-4">
-                                        @if (! $w['punya_titik'])
-                                            <span class="px-2 py-0.5 text-xs rounded bg-red-100 text-red-800">Tanpa titik</span>
-                                        @elseif (! $w['punya_jalur'])
-                                            <span class="px-2 py-0.5 text-xs rounded bg-yellow-100 text-yellow-800">Belum ada jalur</span>
-                                        @else
-                                            <span class="px-2 py-0.5 text-xs rounded bg-green-100 text-green-800">Terhubung</span>
-                                        @endif
-                                    </td>
-                                    <td class="py-2">
-                                        <form method="POST" action="{{ route('admin.master-data.flag', $w['rumah']) }}" class="flex flex-wrap items-center gap-3">
-                                            @csrf
-                                            @method('PATCH')
-                                            <label class="inline-flex items-center gap-1">
-                                                <input type="checkbox" name="has_elderly" value="1" class="rounded border-gray-300" @checked($w['rumah']->has_elderly)> Lansia
-                                            </label>
-                                            <label class="inline-flex items-center gap-1">
-                                                <input type="checkbox" name="has_toddler" value="1" class="rounded border-gray-300" @checked($w['rumah']->has_toddler)> Balita
-                                            </label>
-                                            <label class="inline-flex items-center gap-1">
-                                                <input type="checkbox" name="has_disability" value="1" class="rounded border-gray-300" @checked($w['rumah']->has_disability)> Disabilitas
-                                            </label>
-                                            <span class="text-xs text-gray-500">skor {{ $w['rumah']->skorPrioritas() }}</span>
-                                            <button class="px-3 py-1 bg-gray-800 text-white rounded text-xs">Simpan</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="5" class="py-3 text-gray-500">Belum ada warga.</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+            <form method="POST" action="{{ route('admin.master-data.kurir') }}" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+                @csrf
+                <div>
+                    <label class="{{ $label }}" for="kurir_name">Nama</label>
+                    <input id="kurir_name" name="name" type="text" required class="{{ $input }}">
                 </div>
-            </div>
+                <div>
+                    <label class="{{ $label }}" for="kurir_email">Email</label>
+                    <input id="kurir_email" name="email" type="email" required placeholder="kurir3@airia.test" class="{{ $input }}">
+                </div>
+                <div>
+                    <label class="{{ $label }}" for="kurir_password">Kata sandi (min. 8)</label>
+                    <input id="kurir_password" name="password" type="password" required minlength="8" autocomplete="new-password" class="{{ $input }}">
+                </div>
+                <x-ui.button type="submit" class="!min-h-[60px] !text-lg">Tambah kurir</x-ui.button>
+            </form>
+        </section>
 
-            {{-- FORM TAMBAH WARGA --}}
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
-                <h3 class="font-semibold mb-1">Tambah warga dan rumah</h3>
-                <p class="text-sm text-gray-500 mb-3">
-                    Membuat akun warga, rumah di pohon wilayah, galon (level 100), dan titik di peta sekaligus.
-                    Pakai data dummy saja (email berakhiran @airia.test).
-                </p>
+        {{-- TAMBAH WARGA --}}
+        <section class="rounded-card bg-white p-5 shadow-card lg:p-6">
+            <h2 class="text-xl font-extrabold text-ink">Tambah warga dan rumah</h2>
+            <p class="mt-1 text-base text-muted">
+                Membuat akun warga, rumah di pohon wilayah, galon (level 100), dan titik di peta sekaligus.
+                Pakai data dummy saja (email berakhiran @airia.test).
+            </p>
 
-                @if ($errors->warga->any())
-                    <div class="p-3 mb-3 rounded bg-red-100 text-red-800 text-sm">
-                        @foreach ($errors->warga->all() as $pesan)<div>{{ $pesan }}</div>@endforeach
+            @if ($errors->warga->any())
+                <div class="mt-4 rounded-[24px] bg-status-kritis-bg p-4 text-base font-bold text-status-kritis-text">
+                    @foreach ($errors->warga->all() as $pesan)<div>{{ $pesan }}</div>@endforeach
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('admin.master-data.warga') }}" class="mt-5 space-y-5">
+                @csrf
+
+                <div class="grid gap-4 md:grid-cols-3">
+                    <div>
+                        <label class="{{ $label }}" for="w_name">Nama warga</label>
+                        <input id="w_name" name="name" type="text" required value="{{ $galatWarga ? old('name') : '' }}" class="{{ $input }}">
                     </div>
-                @endif
-
-                <form method="POST" action="{{ route('admin.master-data.warga') }}" class="space-y-4">
-                    @csrf
-                    <div class="flex flex-wrap gap-3">
-                        <div>
-                            <label class="block text-sm text-gray-600" for="w_name">Nama warga</label>
-                            <input id="w_name" name="name" type="text" required value="{{ $galatWarga ? old('name') : '' }}" class="border-gray-300 rounded">
-                        </div>
-                        <div>
-                            <label class="block text-sm text-gray-600" for="w_email">Email</label>
-                            <input id="w_email" name="email" type="email" required placeholder="warga19@airia.test" value="{{ $galatWarga ? old('email') : '' }}" class="border-gray-300 rounded">
-                        </div>
-                        <div>
-                            <label class="block text-sm text-gray-600" for="w_password">Kata sandi (min. 8)</label>
-                            <input id="w_password" name="password" type="password" required minlength="8" class="border-gray-300 rounded">
-                        </div>
+                    <div>
+                        <label class="{{ $label }}" for="w_email">Email</label>
+                        <input id="w_email" name="email" type="email" required placeholder="warga19@airia.test" value="{{ $galatWarga ? old('email') : '' }}" class="{{ $input }}">
                     </div>
+                    <div>
+                        <label class="{{ $label }}" for="w_password">Kata sandi (min. 8)</label>
+                        <input id="w_password" name="password" type="password" required minlength="8" autocomplete="new-password" class="{{ $input }}">
+                    </div>
+                </div>
 
-                    <div class="flex flex-wrap gap-3">
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div>
+                        <label class="{{ $label }}" for="w_gang">Gang</label>
+                        <select id="w_gang" name="gang_id" required class="{{ $input }}">
+                            <option value="">Pilih gang</option>
+                            @foreach ($gangs as $g)
+                                <option value="{{ $g->id }}" @selected($galatWarga && (int) old('gang_id') === $g->id)>{{ $g->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="{{ $label }}" for="w_rumah">Nama rumah</label>
+                        <input id="w_rumah" name="nama_rumah" type="text" required placeholder="Rumah 19" value="{{ $galatWarga ? old('nama_rumah') : '' }}" class="{{ $input }}">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="mr-2 text-base font-bold text-muted">Kelompok rentan:</span>
+                    <label class="{{ $kotakCentang }}"><input type="checkbox" name="has_elderly" value="1" class="{{ $centang }}" @checked($galatWarga && old('has_elderly'))> Lansia</label>
+                    <label class="{{ $kotakCentang }}"><input type="checkbox" name="has_toddler" value="1" class="{{ $centang }}" @checked($galatWarga && old('has_toddler'))> Balita</label>
+                    <label class="{{ $kotakCentang }}"><input type="checkbox" name="has_disability" value="1" class="{{ $centang }}" @checked($galatWarga && old('has_disability'))> Disabilitas</label>
+                </div>
+
+                <div class="rounded-[24px] bg-brand-50 p-4 lg:p-5">
+                    <p class="text-base text-muted">
+                        Peta: hubungkan titik rumah ke titik yang sudah ada dan isi jaraknya, supaya rumah ini bisa dikirimi galon.
+                        Koordinat boleh dikosongkan.
+                    </p>
+                    <div class="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                         <div>
-                            <label class="block text-sm text-gray-600" for="w_gang">Gang</label>
-                            <select id="w_gang" name="gang_id" required class="border-gray-300 rounded">
-                                <option value="">Pilih gang</option>
-                                @foreach ($gangs as $g)
-                                    <option value="{{ $g->id }}" @selected($galatWarga && (int) old('gang_id') === $g->id)>{{ $g->nama }}</option>
+                            <label class="{{ $label }}" for="w_titik">Terhubung ke titik</label>
+                            <select id="w_titik" name="titik_terhubung_id" class="{{ $input }}">
+                                <option value="">Belum dihubungkan</option>
+                                @foreach ($titiks as $t)
+                                    <option value="{{ $t->id }}" @selected($galatWarga && (int) old('titik_terhubung_id') === $t->id)>{{ $t->nama }} ({{ $t->tipe }})</option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm text-gray-600" for="w_rumah">Nama rumah</label>
-                            <input id="w_rumah" name="nama_rumah" type="text" required placeholder="Rumah 19" value="{{ $galatWarga ? old('nama_rumah') : '' }}" class="border-gray-300 rounded">
+                            <label class="{{ $label }}" for="w_jarak">Jarak (meter)</label>
+                            <input id="w_jarak" name="jarak_m" type="number" min="1" max="5000" value="{{ $galatWarga ? old('jarak_m') : '' }}" class="{{ $input }}">
+                        </div>
+                        <div>
+                            <label class="{{ $label }}" for="w_lat">Latitude</label>
+                            <input id="w_lat" name="lat" type="text" inputmode="decimal" placeholder="-7.4737500" value="{{ $galatWarga ? old('lat') : '' }}" class="{{ $input }}">
+                        </div>
+                        <div>
+                            <label class="{{ $label }}" for="w_lng">Longitude</label>
+                            <input id="w_lng" name="lng" type="text" inputmode="decimal" placeholder="112.7226670" value="{{ $galatWarga ? old('lng') : '' }}" class="{{ $input }}">
                         </div>
                     </div>
+                </div>
 
-                    <div class="flex flex-wrap items-center gap-4 text-sm">
-                        <span class="text-gray-600">Kelompok rentan:</span>
-                        <label class="inline-flex items-center gap-1"><input type="checkbox" name="has_elderly" value="1" class="rounded border-gray-300" @checked($galatWarga && old('has_elderly'))> Lansia</label>
-                        <label class="inline-flex items-center gap-1"><input type="checkbox" name="has_toddler" value="1" class="rounded border-gray-300" @checked($galatWarga && old('has_toddler'))> Balita</label>
-                        <label class="inline-flex items-center gap-1"><input type="checkbox" name="has_disability" value="1" class="rounded border-gray-300" @checked($galatWarga && old('has_disability'))> Disabilitas</label>
-                    </div>
+                <x-ui.button type="submit" class="!min-h-[60px] !px-8 !text-lg">Tambah warga</x-ui.button>
+            </form>
+        </section>
 
-                    <div class="border-t pt-4">
-                        <p class="text-sm text-gray-500 mb-2">
-                            Peta (opsional, tapi wajib diisi agar rumah ini bisa dikirimi galon): hubungkan titik rumah ke titik yang sudah ada dan isi jaraknya.
-                            Koordinat boleh dikosongkan.
-                        </p>
-                        <div class="flex flex-wrap gap-3">
-                            <div>
-                                <label class="block text-sm text-gray-600" for="w_titik">Terhubung ke titik</label>
-                                <select id="w_titik" name="titik_terhubung_id" class="border-gray-300 rounded">
-                                    <option value="">Belum dihubungkan</option>
-                                    @foreach ($titiks as $t)
-                                        <option value="{{ $t->id }}" @selected($galatWarga && (int) old('titik_terhubung_id') === $t->id)>{{ $t->nama }} ({{ $t->tipe }})</option>
-                                    @endforeach
-                                </select>
+        {{-- WARGA + FLAG RENTAN --}}
+        <section class="rounded-card bg-white p-5 shadow-card lg:p-6">
+            <h2 class="text-xl font-extrabold text-ink">Warga dan rumah</h2>
+            <p class="mt-1 text-base text-muted">
+                Centang kelompok rentan lalu tekan Simpan. Tiap kelompok menambah skor prioritas 1 (skor 1 sampai 4).
+                Berlaku untuk permintaan berikutnya, bukan yang sudah ada di antrean.
+            </p>
+
+            <div class="mt-4 grid gap-4 lg:grid-cols-2">
+                @forelse ($warga as $w)
+                    <article class="space-y-3 rounded-[24px] bg-brand-50 p-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-lg font-extrabold text-ink">{{ $w['nama_rumah'] }}
+                                    <span class="text-base font-semibold text-muted">· {{ $w['gang'] }}</span>
+                                </p>
+                                <p class="truncate text-base text-muted">{{ $w['user']?->name ?? '-' }} &middot; {{ $w['user']?->email }}</p>
                             </div>
-                            <div>
-                                <label class="block text-sm text-gray-600" for="w_jarak">Jarak (meter)</label>
-                                <input id="w_jarak" name="jarak_m" type="number" min="1" max="5000" value="{{ $galatWarga ? old('jarak_m') : '' }}" class="border-gray-300 rounded w-32">
-                            </div>
-                            <div>
-                                <label class="block text-sm text-gray-600" for="w_lat">Latitude</label>
-                                <input id="w_lat" name="lat" type="text" inputmode="decimal" placeholder="-7.4737500" value="{{ $galatWarga ? old('lat') : '' }}" class="border-gray-300 rounded w-40">
-                            </div>
-                            <div>
-                                <label class="block text-sm text-gray-600" for="w_lng">Longitude</label>
-                                <input id="w_lng" name="lng" type="text" inputmode="decimal" placeholder="112.7226670" value="{{ $galatWarga ? old('lng') : '' }}" class="border-gray-300 rounded w-40">
-                            </div>
+
+                            @if (! $w['punya_titik'])
+                                <x-ui.badge status="kritis">Tanpa titik</x-ui.badge>
+                            @elseif (! $w['punya_jalur'])
+                                <x-ui.badge status="waspada">Belum ada jalur</x-ui.badge>
+                            @else
+                                <x-ui.badge status="aman">Terhubung</x-ui.badge>
+                            @endif
                         </div>
-                    </div>
 
-                    <button class="px-4 py-2 bg-gray-800 text-white rounded">Tambah warga</button>
-                </form>
+                        @if ($w['level'] !== null)
+                            <x-ui.gauge :level="$w['level']" />
+                        @endif
+
+                        <form method="POST" action="{{ route('admin.master-data.flag', $w['rumah']) }}" class="flex flex-wrap items-center gap-2">
+                            @csrf
+                            @method('PATCH')
+                            <label class="{{ $kotakCentang }}">
+                                <input type="checkbox" name="has_elderly" value="1" class="{{ $centang }}" @checked($w['rumah']->has_elderly)> Lansia
+                            </label>
+                            <label class="{{ $kotakCentang }}">
+                                <input type="checkbox" name="has_toddler" value="1" class="{{ $centang }}" @checked($w['rumah']->has_toddler)> Balita
+                            </label>
+                            <label class="{{ $kotakCentang }}">
+                                <input type="checkbox" name="has_disability" value="1" class="{{ $centang }}" @checked($w['rumah']->has_disability)> Disabilitas
+                            </label>
+                            <span class="text-base font-bold text-muted">Skor {{ $w['rumah']->skorPrioritas() }}</span>
+                            <x-ui.button type="submit" class="ml-auto">Simpan</x-ui.button>
+                        </form>
+                    </article>
+                @empty
+                    <p class="text-base text-muted">Belum ada warga.</p>
+                @endforelse
             </div>
-        </div>
+        </section>
     </div>
-</x-app-layout>
+</x-admin-layout>
