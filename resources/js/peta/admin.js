@@ -2,6 +2,7 @@
 import { buatPeta } from './peta.js';
 import { buatPenggerak } from './animasi.js';
 import { pasangRingkasan } from './ringkasan.js';
+import { pasangAlat } from './alat.js';
 
 const el = document.getElementById('peta-admin');
 if (el) {
@@ -18,8 +19,11 @@ if (el) {
         urlLevel: (id) => el.dataset.urlLevel.replace('__ID__', id),
         intervalMs: 10000,
         onStatus: (ok, err) => pesan(ok ? 'Data diperbarui ' + new Date().toLocaleTimeString('id-ID') : 'Gagal memuat data: ' + err),
-        onData: (d) => { bangunPanel(d); ringkasan.muat(); },
+        onData: (d) => { bangunPanel(d); ringkasan.muat(); alat.data(d); },
     });
+
+    // Simulasi alat galon (hanya aktif di halaman Perangkat & Simulasi).
+    const alat = pasangAlat(peta, (id) => el.dataset.urlLevel.replace('__ID__', id));
 
     // Admin hanya mensimulasikan (tanpa POST /tiba, karena endpoint itu milik peran kurir).
     const penggerak = buatPenggerak({

@@ -18,10 +18,10 @@
     $menu = match ($role) {
         'kurir' => [['tugas', 'Tugas', 'kurir.dashboard', 'check'], ['peta', 'Peta', 'kurir.peta', 'pin']],
         'admin' => array_values(array_filter([
-            ['peta', 'Peta', 'admin.dashboard', 'pin'],
+            ['dashboard', 'Dashboard', 'admin.dashboard', 'grid'],
             ['antrean', 'Antrean', 'admin.antrean', 'list'],
-            \Illuminate\Support\Facades\Route::has('admin.perangkat') ? ['perangkat', 'Perangkat', 'admin.perangkat', 'chip'] : null,
-            \Illuminate\Support\Facades\Route::has('admin.master-data') ? ['rumah', 'Rumah', 'admin.master-data', 'users'] : null,
+            \Illuminate\Support\Facades\Route::has('admin.perangkat') ? ['perangkat', 'Perangkat & Simulasi', 'admin.perangkat', 'chip', 'Perangkat'] : null,
+            \Illuminate\Support\Facades\Route::has('admin.master-data') ? ['rumah', 'Akun', 'admin.master-data', 'users'] : null,
             ['laporan', 'Laporan', 'admin.reports', 'chart'],
             ['struktur', 'Struktur Data', 'admin.data-structures', 'layers', 'Struktur'],
         ])),

@@ -29,6 +29,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/master-data/kurir', [\App\Http\Controllers\Admin\MasterDataController::class, 'storeKurir'])->name('master-data.kurir');
     Route::post('/master-data/warga', [\App\Http\Controllers\Admin\MasterDataController::class, 'storeWarga'])->name('master-data.warga');
     Route::patch('/master-data/rumah/{rumah}/flag', [\App\Http\Controllers\Admin\MasterDataController::class, 'updateFlag'])->name('master-data.flag');
+    Route::view('/perangkat', 'admin.perangkat')->name('perangkat'); // Perangkat & Simulasi
     // === AKHIR BLOK TEMAN B ===
 
     // === ROUTE TEMAN A (peta): tulis route baru di antara penanda ini saja ===

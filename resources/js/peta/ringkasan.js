@@ -150,7 +150,19 @@ export function pasangRingkasan(url) {
             atas.append(el('p', 'text-lg font-extrabold text-ink', k.nama), el('span', `rounded-full px-3 py-1 text-sm font-bold ${st.warna}`, st.kata));
             kartu.append(atas);
 
-            kartu.append(el('p', 'mt-2 text-base text-ink', k.tujuan ? `Tujuan: ${k.tujuan}` : 'Tidak ada tugas aktif'));
+            if (k.tugas?.length) {
+                const daftar = el('ol', 'mt-3 space-y-2');
+                k.tugas.forEach((t, i) => {
+                    const li = el('li', 'flex items-center gap-2 text-base text-ink');
+                    li.append(el('span', 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white', String(i + 1)));
+                    li.append(el('span', 'min-w-0 flex-1 truncate font-bold', t.rumah));
+                    li.append(chipStatus(t.status));
+                    daftar.append(li);
+                });
+                kartu.append(daftar);
+            } else {
+                kartu.append(el('p', 'mt-2 text-base text-muted', 'Tidak ada tugas aktif'));
+            }
 
             if (k.total > 0) {
                 const persen = Math.round((k.selesai / k.total) * 100);

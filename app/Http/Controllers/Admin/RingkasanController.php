@@ -117,6 +117,12 @@ class RingkasanController extends Controller
                 'nama' => $k->name,
                 'status' => $aktif === [] ? 'bebas' : ($mengantar ? 'mengantar' : 'siap'),
                 'tujuan' => $aktif[0]?->permintaan?->galon?->rumah?->alamat ?? null,
+                // Daftar tugas aktif sesuai urutan antar (dipakai panel "Tugas kurir" di Dashboard).
+                'tugas' => collect($aktif)->map(fn ($t) => [
+                    'id' => $t->id,
+                    'rumah' => $t->permintaan?->galon?->rumah?->alamat ?? '-',
+                    'status' => $t->status,
+                ])->values(),
                 'sisa' => count($aktif),
                 'selesai' => $selesai,
                 'total' => $total,

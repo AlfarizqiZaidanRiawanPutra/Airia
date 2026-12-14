@@ -6,7 +6,7 @@
         request()->routeIs('admin.master-data*') => 'rumah',
         request()->routeIs('admin.reports*') => 'laporan',
         request()->routeIs('admin.data-structures*') => 'struktur',
-        default => 'peta',
+        default => 'dashboard',
     };
 @endphp
 <x-shell role="admin" :aktif="$aktif" :judul="$judul" :lebar="true">{{ $slot }}</x-shell>
