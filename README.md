@@ -13,10 +13,13 @@
 
 ### Daftar Anggota Kelompok
 
+| No. | Nama Lengkap | NIM |
+|:---:|---|:---:|
 | 1 | Ikhlas Samudra | 25050974004 |
-| 2 | Alfarizqi Zaidan Riawan Putra | 25050974008 | 
-| 3 | Muhammad Magfur Arifin| 25050974021 | 
-| 4 | Muhammad Zaidan Rifqii Nur Cahyo | 25050974026 |
+| 2 | Alfarizqi Zaidan Riawan Putra | 25050974008 |
+| 3 | Muhammad Magfur Arifin | 25050974021 |
+| 4 | Muhammad Zaidan Rifqi Nur Cahyo | 25050974026 |
+
 
 ---
 
